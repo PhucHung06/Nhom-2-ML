@@ -1,0 +1,14 @@
+path: ../Datasets
+
+train: images/train
+val: images/val
+
+names:
+  - person
+  - helmet
+  - self_clothes
+  - safety_clothes
+  - head
+  - blur_head
+  - blur_clothes
+
