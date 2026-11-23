@@ -1,13 +1,9 @@
 import json
-import shutil
 from pathlib import Path
 
 
-def split_dataset_by_json(json_file, source_img_dir, source_lbl_dir, target_img_dir, target_lbl_dir):
-    """Đọc file JSON và copy cả ảnh lẫn nhãn (.txt) theo chuẩn thư mục YOLO."""
-    target_img_dir.mkdir(parents=True, exist_ok=True)
-    target_lbl_dir.mkdir(parents=True, exist_ok=True)
-
+def generate_split_txt(json_file, source_img_dir, source_lbl_dir, output_txt_file):
+    """Đọc file JSON và tạo file .txt chứa danh sách đường dẫn tương đối (./images/...) cho YOLO."""
     try:
         with open(json_file, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -16,8 +12,7 @@ def split_dataset_by_json(json_file, source_img_dir, source_lbl_dir, target_img_
         return
 
     images_list = data.get("images", [])
-    img_count = 0
-    lbl_count = 0
+    valid_lines = []
     missing_imgs = 0
     missing_lbls = 0
 
@@ -29,51 +24,40 @@ def split_dataset_by_json(json_file, source_img_dir, source_lbl_dir, target_img_
             continue
 
         src_img = source_img_dir / file_name
-        dst_img = target_img_dir / file_name
+        src_lbl = source_lbl_dir / f"{Path(file_name).stem}.txt"
 
-        if src_img.exists():
-            shutil.copy2(src_img, dst_img)
-            img_count += 1
-        else:
+        if not src_img.exists():
             missing_imgs += 1
-
-        lbl_name = f"{Path(file_name).stem}.txt"
-        src_lbl = source_lbl_dir / lbl_name
-        dst_lbl = target_lbl_dir / lbl_name
-
-        if src_lbl.exists():
-            shutil.copy2(src_lbl, dst_lbl)
-            lbl_count += 1
-        else:
+            continue
+        if not src_lbl.exists():
             missing_lbls += 1
 
+        valid_lines.append(f"./images/{file_name}")
+
+    output_txt_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_txt_file, "w", encoding="utf-8") as f:
+        f.write("\n".join(valid_lines) + "\n")
+
     print(
-        f"Hoàn thành! Ảnh: {img_count}/{len(images_list)} (thiếu {missing_imgs}), "
-        f"Nhãn: {lbl_count}/{len(images_list)} (thiếu {missing_lbls}) -> {target_img_dir.parent}\n"
+        f"Hoàn thành! {len(valid_lines)}/{len(images_list)} ảnh hợp lệ "
+        f"(thiếu ảnh: {missing_imgs}, thiếu nhãn: {missing_lbls}) -> {output_txt_file}\n"
     )
 
 
-# --- CẤU HÌNH ĐƯỜNG DẪN TƯƠNG ĐỐI THEO THƯ MỤC DỰ ÁN ---
+# --- CẤU HÌNH ĐƯỜNG DẪN TRỰC TIẾP TRÊN QY_final_dataset ---
 ROOT_DIR = Path(__file__).resolve().parent.parent
-SOURCE_IMAGE_FOLDER = ROOT_DIR / "QY_final_dataset" / "images"
-SOURCE_LABEL_FOLDER = ROOT_DIR / "QY_final_dataset" / "labels"
-TRAIN_JSON = ROOT_DIR / "QY_final_dataset" / "annotations" / "train.json"
-VALID_JSON = ROOT_DIR / "QY_final_dataset" / "annotations" / "val.json"
-
-DATASET_DIR = ROOT_DIR / "Datasets"
+DATASET_DIR = ROOT_DIR / "QY_final_dataset"
+SOURCE_IMAGE_FOLDER = DATASET_DIR / "images"
+SOURCE_LABEL_FOLDER = DATASET_DIR / "labels"
+ANNOTATIONS_DIR = DATASET_DIR / "annotations"
 
 if __name__ == "__main__":
-    split_dataset_by_json(
-        TRAIN_JSON,
-        SOURCE_IMAGE_FOLDER,
-        SOURCE_LABEL_FOLDER,
-        DATASET_DIR / "images" / "train",
-        DATASET_DIR / "labels" / "train",
-    )
-    split_dataset_by_json(
-        VALID_JSON,
-        SOURCE_IMAGE_FOLDER,
-        SOURCE_LABEL_FOLDER,
-        DATASET_DIR / "images" / "val",
-        DATASET_DIR / "labels" / "val",
-    )
+    for split_name in ("train", "val", "test"):
+        json_path = ANNOTATIONS_DIR / f"{split_name}.json"
+        if json_path.exists():
+            generate_split_txt(
+                json_path,
+                SOURCE_IMAGE_FOLDER,
+                SOURCE_LABEL_FOLDER,
+                DATASET_DIR / f"{split_name}.txt",
+            )

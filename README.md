@@ -9,19 +9,19 @@ Hệ thống nhận diện trang bị bảo hộ lao động (PPE) trên công t
 
 ```text
 ML/
-├── Datasets/                  # Tập dữ liệu (train: 9.587 ảnh, valid: 2.474 ảnh, data.yaml)
-├── QY_final_dataset/          # Bộ dữ liệu gốc SFCHD (12.372 ảnh + 12.372 nhãn .txt + annotations/)
+├── QY_final_dataset/          # Bộ dữ liệu gốc SFCHD (12.372 ảnh + 12.372 nhãn .txt + annotations/ + train/val/test.txt)
 ├── Source code/               # Mã nguồn chính
 │   ├── app.py                 # Web Demo bằng Streamlit (nhận diện ảnh & video)
 │   ├── VideoDemo.py           # Demo nhận diện video bằng OpenCV
-│   ├── splitdataset.py        # Script tách dữ liệu từ QY_final_dataset sang Datasets/ theo chuẩn YOLO
+│   ├── splitdataset.py        # Script tạo train.txt, val.txt, test.txt trực tiếp trong QY_final_dataset/
 │   ├── SCALE.py               # Định nghĩa module SCALE (Spatial Attention + Parallel Conv)
 │   ├── addModuleScale.py      # Script chuyển trọng số pretrained sang kiến trúc có module SCALE
-│   ├── data.yaml              # Cấu hình đường dẫn dataset và 7 class cho YOLO
+│   ├── data.yaml              # Cấu hình trỏ trực tiếp tới QY_final_dataset/ và 7 class cho YOLO
 │   ├── train.bat              # Script mẫu chạy huấn luyện YOLO
 │   ├── yolov12n_best.pt       # Trọng số model đã huấn luyện sẵn
 │   ├── ultralytics/           # Thư mục Ultralytics đã tùy biến
 │   └── runs/                  # Kết quả huấn luyện (YOLO11n, YOLO11n_scale, YOLO12n, YOLO12n_SCALE)
+├── docs/                      # Tài liệu kế hoạch & theo dõi tiến độ (plan.md)
 ├── requirements.txt           # Danh sách thư viện Python cần thiết
 └── README.md
 ```
@@ -71,7 +71,7 @@ streamlit run app.py
 
 ## 4. Chuẩn bị dữ liệu & Huấn luyện lại (tùy chọn)
 
-### Bước 1: Xuất tập `Datasets/` chuẩn YOLO từ `QY_final_dataset/`
+### Bước 1: Tạo file danh sách `train.txt`, `val.txt` trong `QY_final_dataset/`
 
 Chạy script `splitdataset.py` trong `Source code/`:
 
@@ -80,7 +80,7 @@ cd "Source code"
 ..\.venv\Scripts\python.exe splitdataset.py
 ```
 
-Script sẽ đọc `QY_final_dataset/annotations/train.json` và `val.json` để copy ảnh (`.jpg`) và nhãn (`.txt`) vào `Datasets/images/{train,val}` và `Datasets/labels/{train,val}` theo đúng cấu hình trong `Source code/data.yaml`.
+Script sẽ đọc `QY_final_dataset/annotations/train.json` và `val.json` để tạo `train.txt`, `val.txt` trỏ trực tiếp tới ảnh trong `QY_final_dataset/images/` (không cần copy nhân đôi dữ liệu), khớp với cấu hình trong `Source code/data.yaml`.
 
 ### Bước 2: Huấn luyện model
 

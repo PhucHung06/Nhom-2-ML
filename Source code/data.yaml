@@ -1,7 +1,7 @@
-path: ../Datasets
+path: ../QY_final_dataset
 
-train: images/train
-val: images/val
+train: train.txt
+val: val.txt
 
 names:
   - person
@@ -11,4 +11,3 @@ names:
   - head
   - blur_head
   - blur_clothes
-
