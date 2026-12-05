@@ -39,5 +39,5 @@ Thư mục này chứa 2 Jupyter Notebook chạy trực tiếp từ thư mục d
   Trong `benchmark_colab.ipynb`, nếu sợ hết thời gian GPU của một phiên, bạn chỉ cần sửa `SELECTED_MODELS = ["YOLOv5", "YOLOv8"]` ở Bước 4. Các model đã train xong và lưu `weights/best.pt` trên Drive sẽ tự động được bỏ qua ở lần chạy tiếp theo.
 - **Lỗi tràn VRAM (`CUDA out of memory`)**:
   Giảm `BATCH = 16` xuống `BATCH = 8` (hoặc `--batch 8`).
-- **Tải model về máy để chạy Streamlit (`app.py`)**:
-  Lấy file `best.pt` trong thư mục `benchmark_runs/<tên_model>/weights/best.pt` (hoặc `colab_runs/`) trên Drive, đặt vào `Source code/` trên máy cá nhân và nhập tên file vào ô **Đường dẫn Model (.pt)** trên giao diện web.
+- **Tải kết quả về máy để chạy Streamlit (`app.py`)**:
+  Copy thư mục `benchmark_runs/` từ Google Drive về đặt tại thư mục gốc dự án (`d:\ML\benchmark_runs\`). Web Demo `app.py` (chạy qua `run_demo.bat`) sẽ tự động nhận diện cả 7 mô hình cùng file `table2_results.csv`.

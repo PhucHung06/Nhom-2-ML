@@ -9,19 +9,25 @@ Hệ thống nhận diện trang bị bảo hộ lao động (PPE) trên công t
 
 ```text
 ML/
-├── QY_final_dataset/          # Bộ dữ liệu gốc SFCHD (12.372 ảnh + 12.372 nhãn .txt + annotations/ + train/val/test.txt)
+├── benchmark_runs/            # Kết quả train 7 model (YOLOv5, YOLOv8, YOLOv8_SCALE, YOLOv11n, YOLOv11n_SCALE, YOLOv12n, YOLOv12n_SCALE) + table2_results.{csv,md}
+├── QY_final_dataset/          # Bộ dữ liệu gốc SFCHD (12.372 ảnh + 12.372 nhãn .txt + annotations/ + train.txt/val.txt)
 ├── Source code/               # Mã nguồn chính
-│   ├── app.py                 # Web Demo bằng Streamlit (nhận diện ảnh & video)
-│   ├── VideoDemo.py           # Demo nhận diện video bằng OpenCV
-│   ├── splitdataset.py        # Script tạo train.txt, val.txt, test.txt trực tiếp trong QY_final_dataset/
-│   ├── SCALE.py               # Định nghĩa module SCALE (Spatial Attention + Parallel Conv)
+│   ├── app.py                 # Web Demo bằng Streamlit (7 model, so sánh 2 model, benchmark Table 2)
+│   ├── demo_utils.py          # Tiện ích nạp model, suy luận, đánh giá PPE và đọc bảng benchmark
+│   ├── VideoDemo.py           # Demo nhận diện video bằng OpenCV (hỗ trợ CLI --model, --video)
+│   ├── train_scale.py         # Script huấn luyện YOLO / YOLO + SCALE
+│   ├── eval_table2.py         # Script đánh giá và xuất bảng Table 2 (CSV & Markdown)
 │   ├── addModuleScale.py      # Script chuyển trọng số pretrained sang kiến trúc có module SCALE
+│   ├── splitdataset.py        # Script tạo train.txt, val.txt trực tiếp trong QY_final_dataset/
+│   ├── SCALE.py               # Định nghĩa tham khảo module SCALE (bài báo gốc)
+│   ├── yolov8n_scale.yaml     # Cấu hình YOLOv8n + SCALE (7 class)
+│   ├── yolo11n_scale.yaml     # Cấu hình YOLOv11n + SCALE (7 class)
+│   ├── yolov12n_scale.yaml    # Cấu hình YOLOv12n + SCALE (7 class)
 │   ├── data.yaml              # Cấu hình trỏ trực tiếp tới QY_final_dataset/ và 7 class cho YOLO
-│   ├── train.bat              # Script mẫu chạy huấn luyện YOLO
-│   ├── yolov12n_best.pt       # Trọng số model đã huấn luyện sẵn
-│   ├── ultralytics/           # Thư mục Ultralytics đã tùy biến
-│   └── runs/                  # Kết quả huấn luyện (YOLO11n, YOLO11n_scale, YOLO12n, YOLO12n_SCALE)
+│   └── ultralytics/           # Thư mục Ultralytics đã tùy biến (tích hợp module SCALE)
+├── notebooks/                 # Notebook train & benchmark trên Google Colab (benchmark_colab.ipynb, train_colab.ipynb)
 ├── docs/                      # Tài liệu kế hoạch & theo dõi tiến độ (plan.md)
+├── run_demo.bat               # Script 1-click khởi chạy Web Demo Streamlit trên Windows
 ├── requirements.txt           # Danh sách thư viện Python cần thiết
 └── README.md
 ```
@@ -62,7 +68,7 @@ D:\ML\.venv\Scripts\streamlit.exe run app.py
 4. **Tab Nhận diện Video**: Hỗ trợ upload `.mp4`/`.avi`/`.mov`, tùy chỉnh `Frame Stride` tối ưu cho CPU và tải về video kết quả `.mp4`.
 5. **Tab Bảng & Biểu đồ Benchmark (Table 2)**: Hiển thị bảng kết quả từ `benchmark_runs/table2_results.csv` kèm biểu đồ tương tác so sánh Baseline và `+ SCALE`.
 
-*(Ngoài ra có thể dùng `Source code/VideoDemo.py` để test nhanh trên video bằng OpenCV; lưu ý cập nhật lại `MODEL_PATH` và `VIDEO_PATH` trong file cho đúng đường dẫn thực tế trước khi chạy.)*
+*(Ngoài ra có thể dùng `Source code/VideoDemo.py` để test nhanh trên video bằng OpenCV, ví dụ: `..\.venv\Scripts\python.exe VideoDemo.py --video <đường_dẫn_video.mp4>` — mặc định dùng `../benchmark_runs/YOLOv12n_SCALE/weights/best.pt`.)*
 
 ---
 
@@ -79,13 +85,27 @@ cd "Source code"
 
 Script sẽ đọc `QY_final_dataset/annotations/train.json` và `val.json` để tạo `train.txt`, `val.txt` trỏ trực tiếp tới ảnh trong `QY_final_dataset/images/` (không cần copy nhân đôi dữ liệu), khớp với cấu hình trong `Source code/data.yaml`.
 
-### Bước 2: Huấn luyện model
+### Bước 2: Huấn luyện & Đánh giá model
 
-Chạy lệnh huấn luyện trong thư mục `Source code/` (hoặc chỉnh sửa tham số trong `Source code/train.bat`):
+1. **(Nếu train bản `+ SCALE`)** Map trọng số pretrained sang kiến trúc có `SCALE`:
 
 ```powershell
 cd "Source code"
-..\.venv\Scripts\yolo.exe train data=data.yaml model=yolov12n_best.pt epochs=100 imgsz=512 batch=8 device=0 optimizer=AdamW lr0=0.004 lrf=0.02
+..\.venv\Scripts\python.exe addModuleScale.py --pretrained yolo12n.pt --yaml yolov12n_scale.yaml --out yolov12n_scale_pretrained.pt
 ```
 
-*(Lưu ý: Nếu máy không có GPU NVIDIA thì đổi `device=0` thành `device=cpu`. Nếu muốn train từ đầu với pretrained gốc kết hợp module SCALE, tham khảo `addModuleScale.py`.)*
+2. Chạy huấn luyện bằng `train_scale.py` (tự nhận GPU/CPU, mặc định lưu vào `../benchmark_runs/`):
+
+```powershell
+cd "Source code"
+..\.venv\Scripts\python.exe train_scale.py --model yolov12n_scale_pretrained.pt --data data.yaml --epochs 50 --imgsz 512 --batch 16 --name YOLOv12n_SCALE
+```
+
+3. Đo lại bảng chỉ số Table 2 trên toàn bộ `benchmark_runs/`:
+
+```powershell
+cd "Source code"
+..\.venv\Scripts\python.exe eval_table2.py
+```
+
+*(Để train cả 7 model trên GPU T4 miễn phí của Google Colab, xem hướng dẫn trong [notebooks/README.md](notebooks/README.md) và dùng [notebooks/benchmark_colab.ipynb](notebooks/benchmark_colab.ipynb).)*

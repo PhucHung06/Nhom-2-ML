@@ -79,7 +79,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Đánh giá các model YOLO và xuất bảng Table 2 (SFCHD)")
     parser.add_argument(
         "--runs-dir",
-        default="runs/benchmark",
+        default="../benchmark_runs",
         help="Thư mục chứa các folder run (YOLOv5, YOLOv8, YOLOv8_SCALE, ...)",
     )
     parser.add_argument("--data", default="data.yaml", help="Đường dẫn file data.yaml")
@@ -87,8 +87,8 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=16, help="Batch size đánh giá")
     parser.add_argument("--split", default="val", choices=["val", "test"], help="Tập đánh giá (val hoặc test)")
     parser.add_argument("--device", default=None, help="Thiết bị ('0', 'cpu', ...)")
-    parser.add_argument("--out-csv", default="table2_results.csv", help="File CSV xuất kết quả")
-    parser.add_argument("--out-md", default="table2_results.md", help="File Markdown xuất kết quả")
+    parser.add_argument("--out-csv", default="../benchmark_runs/table2_results.csv", help="File CSV xuất kết quả")
+    parser.add_argument("--out-md", default="../benchmark_runs/table2_results.md", help="File Markdown xuất kết quả")
     args = parser.parse_args()
 
     device = args.device if args.device is not None else ("0" if torch.cuda.is_available() else "cpu")
