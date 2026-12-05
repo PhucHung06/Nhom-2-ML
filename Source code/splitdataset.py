@@ -31,6 +31,7 @@ def generate_split_txt(json_file, source_img_dir, source_lbl_dir, output_txt_fil
             continue
         if not src_lbl.exists():
             missing_lbls += 1
+            continue
 
         valid_lines.append(f"./images/{file_name}")
 
@@ -54,7 +55,7 @@ ANNOTATIONS_DIR = DATASET_DIR / "annotations"
 if __name__ == "__main__":
     for split_name in ("train", "val", "test"):
         json_path = ANNOTATIONS_DIR / f"{split_name}.json"
-        if json_path.exists():
+        if json_path.exists() and json_path.stat().st_size > 0:
             generate_split_txt(
                 json_path,
                 SOURCE_IMAGE_FOLDER,

@@ -1,45 +1,43 @@
-# Hướng dẫn Train trên Google Colab (`notebooks/`)
+# Hướng dẫn Train & Benchmark trên Google Colab (`notebooks/`)
 
-Thư mục này chứa Jupyter Notebook dùng để huấn luyện mô hình **PPE Detection (YOLOv12 / YOLO11 + Module SCALE)** trên GPU miễn phí của **Google Colab** (T4 GPU 16GB VRAM).
+Thư mục này chứa 2 Jupyter Notebook chạy trực tiếp từ thư mục dự án trên **Google Drive** trên GPU miễn phí của **Google Colab** (`T4 GPU`):
 
----
-
-## 1. Chuẩn bị trước khi mở Colab
-
-1. **Đẩy code mới nhất lên GitHub**:
-   Đảm bảo bạn đã commit và push `Source code/`, `README.md`, `.gitignore` lên repo `https://github.com/PhucHung06/Nhom-2-ML.git`.
-2. **Nén và tải dữ liệu `QY_final_dataset` lên Google Drive**:
-   - Trên máy cá nhân, nén thư mục `QY_final_dataset/` thành file **`QY_final_dataset.zip`** (lưu ý khi giải nén phải ra đúng thư mục `QY_final_dataset/images/`, `QY_final_dataset/labels/`, `QY_final_dataset/annotations/`).
-   - Upload `QY_final_dataset.zip` lên Google Drive, mặc định đặt tại:
-     `MyDrive/ML/QY_final_dataset.zip`
-     *(Nếu bạn đặt ở thư mục khác trên Drive, chỉ cần sửa lại biến `DATASET_ZIP_PATH` ở Cell 3 trong notebook.)*
+- **`benchmark_colab.ipynb`**: Huấn luyện từ đầu cả **7 model** (`YOLOv5`, `YOLOv8`, `YOLOv8 + SCALE`, `YOLOv11n`, `YOLOv11n + SCALE`, `YOLOv12n`, `YOLOv12n + SCALE`), tự động sao lưu về Drive và chạy `eval_table2.py` để xuất bảng **Table 2** (`AP(0.50:0.95)` từng class, `mAP(0.5)`, `mAP(0.5:0.95)`).
+- **`train_colab.ipynb`**: Huấn luyện đơn lẻ 1 model (`YOLOv12n + SCALE` hoặc baseline).
 
 ---
 
-## 2. Cách mở và chạy `train_colab.ipynb`
+## 1. Chuẩn bị trên Google Drive
 
-1. Mở [Google Colab](https://colab.research.google.com/).
-2. Chọn **File $\rightarrow$ Upload notebook** (hoặc tab **GitHub** $\rightarrow$ dán link `https://github.com/PhucHung06/Nhom-2-ML` $\rightarrow$ chọn `notebooks/train_colab.ipynb`).
-3. Bật GPU: Vào **Runtime $\rightarrow$ Change runtime type $\rightarrow$ Hardware accelerator $\rightarrow$ chọn `T4 GPU` $\rightarrow$ Save**.
+1. Đảm bảo thư mục dự án trên Google Drive có đủ:
+   - `Source code/` (bao gồm `yolov8n_scale.yaml`, `yolo11n_scale.yaml`, `yolov12n_scale.yaml`, `train_scale.py`, `eval_table2.py`, `splitdataset.py`)
+   - `QY_final_dataset/data.zip` (chứa `images/`, `labels/`, `annotations/` để Colab giải nén trong ~20–30 giây thay vì copy 24.744 file lẻ).
+2. Nếu thư mục đang nằm trong **Được chia sẻ với tôi (Shared with me)** trên Google Drive:
+   - Chuột phải vào thư mục dự án $\rightarrow$ **Sắp xếp (Organize)** $\rightarrow$ **Thêm lối tắt vào Drive (Add shortcut to Drive)** $\rightarrow$ chọn **Drive của tôi (MyDrive)**.
+   *(Colab chỉ truy cập được dữ liệu nằm trong `MyDrive`.)*
+
+---
+
+## 2. Cách mở và chạy trên Google Colab
+
+1. Mở [Google Colab](https://colab.research.google.com/) $\rightarrow$ **File $\rightarrow$ Upload notebook** (hoặc mở trực tiếp file `.ipynb` từ Google Drive bằng **Open with Google Colaboratory**).
+2. Bật GPU: **Runtime $\rightarrow$ Change runtime type $\rightarrow$ Hardware accelerator $\rightarrow$ chọn `T4 GPU` $\rightarrow$ Save**.
+3. Ở **Bước 2** của notebook, sửa biến `DRIVE_PROJECT_DIR` cho khớp đúng tên thư mục shortcut trong `MyDrive` (mặc định: `"/content/drive/MyDrive/MLggcolab"`).
 4. Chạy tuần tự từng cell từ trên xuống dưới:
    - **Bước 1**: Kiểm tra GPU và kết nối Google Drive (`drive.mount`).
-   - **Bước 2**: Clone code từ GitHub vào `/content/Nhom-2-ML` và cài các gói phụ thuộc còn thiếu.
-   - **Bước 3**: Giải nén `QY_final_dataset.zip` vào `/content/Nhom-2-ML/` và chạy `splitdataset.py` để sinh `train.txt`, `val.txt`.
-   - **Bước 4**: Kiểm tra nhanh số lượng ảnh trong `train.txt`, `val.txt`.
-   - **Bước 5**: Chạy lệnh train (`YOLOv12n` hoặc `YOLOv12n + SCALE`).
-   - **Bước 6**: Đánh giá trên tập `val` và copy toàn bộ kết quả (`runs/`) về Google Drive để tránh mất dữ liệu khi Colab ngắt phiên.
+   - **Bước 2**: Copy `Source code/` và `QY_final_dataset/` sang SSD cục bộ `/content/ML` (nhanh hơn nhiều so với đọc trực tiếp qua Drive) và chạy `splitdataset.py` tạo `train.txt`, `val.txt`.
+   - **Bước 3–4**: Huấn luyện model và tự động sao lưu kết quả (`weights/best.pt`, biểu đồ, `results.csv`) ngược về Drive.
+   - **Bước 5** *(trên `benchmark_colab.ipynb`)*: Chạy `eval_table2.py` để xuất bảng kết quả ra `benchmark_runs/table2_results.csv` và `table2_results.md`.
 
 ---
 
 ## 3. Lưu ý quan trọng & Xử lý lỗi thường gặp
 
 - **Không cài đè `ultralytics` bằng `pip install ultralytics`**:
-  Dự án dùng thư mục `Source code/ultralytics/` đã tùy biến để hỗ trợ module `SCALE`. Notebook đã thiết lập `PYTHONPATH=.` khi đứng trong `Source code/` để Python nạp đúng bản local này.
-- **Giải nén dữ liệu vào `/content/` thay vì đọc trực tiếp từ Drive**:
-  Đọc 12.372 ảnh trực tiếp từ Google Drive qua FUSE rất chậm và dễ timeout I/O. Giải nén vào `/content/` giúp tận dụng SSD cục bộ của Colab.
+  Dự án dùng thư mục `Source code/ultralytics/` đã tùy biến để hỗ trợ module `SCALE`. Cả 2 notebook đều thiết lập `PYTHONPATH` trỏ vào `/content/ML/Source code` để Python nạp đúng bản local này.
+- **Chia nhỏ phiên train khi dùng Colab miễn phí**:
+  Trong `benchmark_colab.ipynb`, nếu sợ hết thời gian GPU của một phiên, bạn chỉ cần sửa `SELECTED_MODELS = ["YOLOv5", "YOLOv8"]` ở Bước 4. Các model đã train xong và lưu `weights/best.pt` trên Drive sẽ tự động được bỏ qua ở lần chạy tiếp theo.
 - **Lỗi tràn VRAM (`CUDA out of memory`)**:
-  Giảm `batch=16` xuống `batch=8` hoặc `batch=4` ở Bước 5.
-- **Colab bị ngắt kết nối giữa chừng**:
-  Nếu bạn đã chạy lại và muốn train tiếp từ checkpoint gần nhất (`last.pt`), đổi `model=yolov12n_best.pt` thành đường dẫn tới `last.pt` và thêm cờ `resume=True`.
+  Giảm `BATCH = 16` xuống `BATCH = 8` (hoặc `--batch 8`).
 - **Tải model về máy để chạy Streamlit (`app.py`)**:
-  Sau khi Bước 6 sao lưu xong, lấy file `best.pt` trong `MyDrive/ML/colab_runs/detect/train*/weights/best.pt`, đặt vào `Source code/` trên máy cá nhân và nhập tên file đó vào ô **Đường dẫn Model (.pt)** trên giao diện web.
+  Lấy file `best.pt` trong thư mục `benchmark_runs/<tên_model>/weights/best.pt` (hoặc `colab_runs/`) trên Drive, đặt vào `Source code/` trên máy cá nhân và nhập tên file vào ô **Đường dẫn Model (.pt)** trên giao diện web.
