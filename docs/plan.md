@@ -12,7 +12,7 @@ Tài liệu tổng hợp các hạng mục **đã hoàn thành** và **cần b�
 | 2. Chuẩn hóa & Chia tập dữ liệu (Data Preparation) | **COMPLETED** | Đã có script tách tập chuẩn YOLO & `data.yaml` |
 | 3. Phân tích dữ liệu khám phá (EDA) | **IN PROGRESS** | Mới có biểu đồ `labels.jpg` tự sinh; cần bổ sung notebook/báo cáo EDA |
 | 4. Thiết kế & Tích hợp kiến trúc (SCALE Module) | **COMPLETED** | Đã tích hợp `SCALE` vào `ultralytics/` và chuyển trọng số pretrained |
-| 5. Huấn luyện & So sánh mô hình (Training & Benchmark) | **COMPLETED** | Đã train 50 epoch cho 7 cấu hình (`YOLOv5`, `YOLOv8`, `YOLOv8_SCALE`, `YOLOv11n`, `YOLOv11n_SCALE`, `YOLOv12n`, `YOLOv12n_SCALE`) trong `benchmark_runs/` |
+| 5. Huấn luyện & So sánh mô hình (Training & Benchmark) | **COMPLETED** | Đã train 100 epoch cho 4 cấu hình (`YOLO11n`, `YOLO11n_scale`, `YOLO12n`, `YOLO12n_SCALE`) |
 | 6. Đánh giá chuyên sâu & Explainability | **IN PROGRESS** | Đã có kết quả tập val; còn thiếu đánh giá tập `test.json`, phân tích lỗi & trực quan hóa attention |
 | 7. Xây dựng Demo & Đóng gói | **COMPLETED** | Đã có Web App Streamlit (`app.py`), `VideoDemo.py`, `README.md` |
 
@@ -30,25 +30,21 @@ Tài liệu tổng hợp các hạng mục **đã hoàn thành** và **cần b�
 - **Module SCALE**:
   - Định nghĩa module `SCALE` (Spatial Attention + Parallel Conv) trong `Source code/SCALE.py`.
   - Tích hợp vào thư mục `Source code/ultralytics/` và viết script `Source code/addModuleScale.py` để map trọng số pretrained từ `yolo12n.pt`.
-- **Huấn luyện & Benchmark (50 epoch, `imgsz=512`, `batch=64`, `AdamW`)** — kết quả và trọng số `weights/best.pt` lưu trong `benchmark_runs/` (`table2_results.md`):
+- **Huấn luyện & Benchmark (100 epoch)** — kết quả lưu trong `Source code/runs/`:
 
-| Method | Person | Safety Helmet | Safety Clothing | Other Clothing | Head | Blurred Clothing | Blurred Head | mAP(0.5) | mAP(0.5:0.95) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `YOLOv5` | 0.6862 | 0.5473 | 0.6235 | 0.4737 | 0.3226 | 0.1974 | 0.1229 | 0.6785 | 0.4248 |
-| `YOLOv8` | 0.6888 | 0.5570 | 0.6268 | 0.4770 | **0.3290** | 0.1960 | 0.1264 | 0.6764 | 0.4287 |
-| `YOLOv8 + SCALE` | **0.6904** | **0.5585** | **0.6294** | 0.4804 | 0.3212 | 0.2103 | **0.1299** | **0.6832** | **0.4315** |
-| `YOLOv11n` | 0.6888 | 0.5490 | 0.6221 | 0.4864 | 0.3207 | 0.1985 | 0.1210 | 0.6758 | 0.4266 |
-| `YOLOv11n + SCALE` | 0.6840 | 0.5496 | 0.6185 | **0.5036** | 0.3181 | 0.1947 | **0.1299** | 0.6745 | 0.4283 |
-| `YOLOv12n` | 0.6881 | 0.5449 | 0.6208 | 0.4742 | 0.3119 | 0.2025 | 0.1191 | 0.6730 | 0.4231 |
-| `YOLOv12n + SCALE` | 0.6855 | 0.5487 | 0.6219 | 0.4784 | 0.3241 | **0.2168** | 0.1295 | 0.6765 | 0.4293 |
+| Model | Precision | Recall | mAP@50 | mAP@50-95 | Thư mục kết quả |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `YOLO11n` | 0.8033 | 0.7035 | **0.7476** | **0.5017** | `Source code/runs/YOLO11n/` |
+| `YOLO11n_scale` | 0.7684 | 0.6667 | 0.7081 | 0.4567 | `Source code/runs/YOLO11n_scale/` |
+| `YOLO12n` | **0.8056** | **0.7031** | 0.7471 | 0.4969 | `Source code/runs/YOLO12n/` |
+| `YOLO12n_SCALE` | 0.7705 | 0.6576 | 0.7069 | 0.4594 | `Source code/runs/YOLO12n_SCALE/` |
 
-- Module `+ SCALE` cải thiện `mAP(0.5:0.95)` trên cả 3 họ YOLO (`YOLOv8`, `YOLOv11n`, `YOLOv12n`) và tăng rõ rệt ở các lớp đối tượng nhỏ/mờ (`Blurred Clothing`, `Blurred Head`, `Head`).
-- Đã xuất đầy đủ biểu đồ đánh giá tập validation và trọng số `weights/best.pt` cho cả 7 model trong `benchmark_runs/`.
+- Đã xuất đầy đủ biểu đồ đánh giá tập validation cho cả 4 model (`results.csv`, `results.png`, `confusion_matrix.png`, `BoxPR_curve.png`, `BoxF1_curve.png`, `val_batch*_pred.jpg`).
 
 ### 1.3. Ứng dụng Demo & Tài liệu
-- **Web Demo Streamlit (`Source code/app.py` + `Source code/demo_utils.py` + `run_demo.bat`)**: Cho phép chọn trực tiếp cả 7 model trong `benchmark_runs/`, so sánh song song 2 model, hiển thị cảnh báo vi phạm PPE, bảng đếm 7 class, xử lý video và xem biểu đồ Table 2.
-- **Video Demo OpenCV (`Source code/VideoDemo.py`)**: Script chạy inference vòng lặp trên video kèm hiển thị FPS, hỗ trợ tham số CLI (`--model`, `--video`, `--imgsz`, `--conf`).
-- **Tài liệu hướng dẫn (`README.md`, `notebooks/README.md`)**: Đã cập nhật khớp với cấu trúc `benchmark_runs/` và lệnh chạy thực tế.
+- **Web Demo Streamlit (`Source code/app.py`)**: Hỗ trợ nhận diện ảnh (`.jpg`, `.png`, `.jpeg`) và video (`.mp4`, `.avi`), chọn kích thước đầu vào `imgsz` (`640`, `1024`, `1280`, `1920`), bật/tắt `TTA`, dùng trọng số mặc định `Source code/yolov12n_best.pt`.
+- **Video Demo OpenCV (`Source code/VideoDemo.py`)**: Script chạy inference vòng lặp trên video kèm hiển thị FPS.
+- **Tài liệu hướng dẫn (`README.md`)**: Đã cập nhật khớp với cấu trúc thư mục và lệnh chạy thực tế.
 
 ---
 
@@ -59,19 +55,22 @@ Tài liệu tổng hợp các hạng mục **đã hoàn thành** và **cần b�
   - Viết script/notebook thống kê số lượng ảnh và số lượng bounding box theo từng class trên các tập `train`, `val`, `test`.
   - Thống kê phân bố kích thước bounding box (vật thể nhỏ/vừa/lớn) và tình trạng mất cân bằng lớp (class imbalance) để làm cơ sở cho thiết kế mô hình.
 - [ ] **Đánh giá độc lập trên tập Test (`test.json`)**
-  - Xuất tập `test` từ `QY_final_dataset/annotations/test.json` và chạy `Source code/eval_table2.py --split test` cho cả 7 model trong `benchmark_runs/` để có bảng so sánh khách quan trên tập test.
+  - Xuất tập `test` từ `QY_final_dataset/annotations/test.json` và chạy đánh giá (`yolo val`) cho cả 4 model để có bảng so sánh khách quan (tránh chỉ báo cáo trên tập `val`).
   - Bổ sung các chỉ số hiệu năng thực tế: **FPS / thời gian inference (ms/ảnh)**, **số tham số (Params)**, **GFLOPs** và kích thước file `.pt`.
-- [ ] **Phân tích lỗi (Error Analysis)**
-  - Phân tích các trường hợp nhận diện sai (False Positive / False Negative) từ `confusion_matrix.png` và ảnh dự đoán trong `benchmark_runs/`, đặc biệt với các lớp dễ nhầm lẫn (`helmet` vs `head`, `safety_clothes` vs `self_clothes`, `blur_*`).
+- [ ] **Phân tích lỗi (Error Analysis) & Lý giải kết quả SCALE**
+  - Phân tích các trường hợp nhận diện sai (False Positive / False Negative) từ `confusion_matrix.png` và ảnh dự đoán, đặc biệt với các lớp dễ nhầm lẫn (`helmet` vs `head`, `safety_clothes` vs `self_clothes`, `blur_*`).
+  - Giải thích nguyên nhân bản gắn `SCALE` hiện có `mAP` thấp hơn bản gốc (~0.707 vs ~0.747) — ví dụ: lớp `SCALE` khởi tạo ngẫu nhiên cần thêm epoch/chiến lược warmup, `imgsz=512` nhỏ, hoặc chưa freeze backbone ở các epoch đầu — và đề xuất/thử nghiệm hướng cải thiện nếu còn thời gian.
 - [ ] **Explainability (Khả năng giải thích mô hình)**
   - Trực quan hóa bản đồ chú ý (Spatial Attention map) từ module `SCALE` hoặc dùng **Grad-CAM / EigenCAM** trên một số ảnh công trường để minh họa vùng mô hình tập trung khi nhận diện mũ/áo bảo hộ.
 
 ### Ưu tiên trung bình (Hoàn thiện mã nguồn & tính tái lập)
 - [ ] **Đồng bộ cấu trúc thư mục `Datasets/` và `Source code/data.yaml`**
   - Hiện `Datasets/` đang có `train/` và `valid/`, trong khi `Source code/data.yaml` trỏ tới `images/train` và `images/val`. Cần thống nhất một cấu trúc duy nhất (hoặc chạy lại `splitdataset.py` và dọn thư mục thừa).
-- [x] **Sửa đường dẫn cứng & dọn các file train cũ**
-  - Đã xóa các file train cũ (`Source code/runs/`, `yolov12n_best.pt`, `train.bat`, `Source code/requirements.txt`).
-  - Đã chuẩn hóa `Source code/VideoDemo.py`, `Source code/addModuleScale.py`, `Source code/train_scale.py`, `Source code/eval_table2.py` dùng đường dẫn tương đối và tham số CLI thống nhất với `benchmark_runs/`.
-- [ ] **Bổ sung dữ liệu mẫu demo**: Thêm 2–3 ảnh và 1 video ngắn vào `Source code/case_study/` để người chấm/người dùng có thể test nhanh trên `VideoDemo.py` (Web App Streamlit đã hỗ trợ lấy trực tiếp ảnh mẫu từ `QY_final_dataset/val.txt`).
-- [x] **Mở rộng tính năng Web Demo (`app.py`)**:
-  - Đã hỗ trợ chỉnh `conf_threshold` / `iou` trên sidebar, hiển thị bảng đếm 7 class, cảnh báo vi phạm PPE, so sánh 2 model và biểu đồ Table 2.
+- [ ] **Sửa đường dẫn cứng trong các script phụ**
+  - `Source code/VideoDemo.py`: Sửa `MODEL_PATH` (trỏ về `yolov12n_best.pt`) và `VIDEO_PATH` (sửa lỗi chính tả `case_stude` -> `case_study`).
+  - `Source code/train.bat`: Sửa `model=best.pt` thành `model=yolov12n_best.pt` hoặc cấu hình pretrained tương ứng.
+  - `Source code/addModuleScale.py`: Chuyển đường dẫn `/yoloPretrained/yolo12n.pt` sang đường dẫn tương đối hoặc tham số CLI.
+- [ ] **Bổ sung dữ liệu mẫu demo**: Thêm 2–3 ảnh và 1 video ngắn vào `Source code/case_study/` để người chấm/người dùng có thể test nhanh trên Streamlit.
+- [ ] **Mở rộng tính năng Web Demo (`app.py`) *(tùy chọn)***:
+  - Cho phép chỉnh `conf_threshold` bằng slider trên sidebar (hiện đang cố định `0.4`).
+  - Hiển thị bảng đếm số lượng từng class và cảnh báo vi phạm PPE (ví dụ: phát hiện `head` hoặc `self_clothes`).
