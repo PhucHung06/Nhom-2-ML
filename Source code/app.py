@@ -80,7 +80,7 @@ def image_input_selector(key_prefix: str, val_samples: list[str]) -> tuple[Image
 
     if source_mode == "Ảnh mẫu tập Val (SFCHD)":
         if not val_samples:
-            st.warning("Không tìm thấy ảnh mẫu trong `QY_final_dataset/val.txt`. Hãy dùng chế độ Upload.")
+            st.warning("Không tìm thấy ảnh mẫu trong `data/QY_final_dataset/val.txt`. Hãy dùng chế độ Upload.")
             return None, ""
 
         state_key = f"{key_prefix}_val_idx"
@@ -133,7 +133,7 @@ def main() -> None:
 
     if not available_models:
         st.error(
-            "Không tìm thấy trọng số `best.pt` nào trong `benchmark_runs/*/weights/best.pt`."
+            "Không tìm thấy trọng số `best.pt` nào trong `runs/benchmark_runs/*/weights/best.pt`."
         )
         return
 
@@ -148,7 +148,7 @@ def main() -> None:
         "Chọn mô hình chính:",
         options=available_names,
         index=default_idx,
-        help="Chuyển đổi trực tiếp giữa 7 mô hình đã huấn luyện trong benchmark_runs/.",
+        help="Chuyển đổi trực tiếp giữa 7 mô hình đã huấn luyện trong runs/benchmark_runs/.",
     )
 
     active_model_info = model_map[selected_model_name]
@@ -564,7 +564,7 @@ def main() -> None:
     with tab4:
         st.subheader("Table 2: Hiệu năng của 7 mô hình trên tập SFCHD (Val)")
         if bench_df.empty:
-            st.warning("Chưa tìm thấy file `benchmark_runs/table2_results.csv`.")
+            st.warning("Chưa tìm thấy file `runs/benchmark_runs/table2_results.csv`.")
         else:
             numeric_cols = [c for c in bench_df.columns if c != "Method"]
 

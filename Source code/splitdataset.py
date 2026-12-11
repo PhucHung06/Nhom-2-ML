@@ -45,9 +45,9 @@ def generate_split_txt(json_file, source_img_dir, source_lbl_dir, output_txt_fil
     )
 
 
-# --- CẤU HÌNH ĐƯỜNG DẪN TRỰC TIẾP TRÊN QY_final_dataset ---
+# --- CẤU HÌNH ĐƯỜNG DẪN TRỰC TIẾP TRÊN data/QY_final_dataset ---
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DATASET_DIR = ROOT_DIR / "QY_final_dataset"
+DATASET_DIR = ROOT_DIR / "data" / "QY_final_dataset"
 SOURCE_IMAGE_FOLDER = DATASET_DIR / "images"
 SOURCE_LABEL_FOLDER = DATASET_DIR / "labels"
 ANNOTATIONS_DIR = DATASET_DIR / "annotations"

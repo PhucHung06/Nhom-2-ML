@@ -19,8 +19,8 @@ if str(SRC_DIR) not in sys.path:
 from ultralytics import YOLO  # noqa: E402
 
 PROJECT_ROOT = SRC_DIR.parent
-BENCHMARK_DIR = PROJECT_ROOT / "benchmark_runs"
-DATASET_DIR = PROJECT_ROOT / "QY_final_dataset"
+BENCHMARK_DIR = PROJECT_ROOT / "runs" / "benchmark_runs"
+DATASET_DIR = PROJECT_ROOT / "data" / "QY_final_dataset"
 TABLE2_CSV_PATH = BENCHMARK_DIR / "table2_results.csv"
 
 MODEL_REGISTRY: list[dict[str, Any]] = [
@@ -83,7 +83,7 @@ def get_available_models() -> list[dict[str, Any]]:
 
 
 def load_val_sample_paths(max_items: int | None = None) -> list[Path]:
-    """Load existing validation image paths from QY_final_dataset/val.txt."""
+    """Load existing validation image paths from data/QY_final_dataset/val.txt."""
     val_txt = DATASET_DIR / "val.txt"
     if not val_txt.is_file():
         return []
@@ -108,7 +108,7 @@ def load_val_sample_paths(max_items: int | None = None) -> list[Path]:
 def load_yolo_model(weight_path: str | Path) -> tuple[YOLO, bool]:
     """Load a YOLO model and detect whether it contains a SCALE module."""
     model = YOLO(str(weight_path))
-    has_scale = any(type(m).__name__ == "SCALE" for m in model.model.modules())
+    has_scale = any(type(m).__name__ in ("SCALE", "SCALEFull") for m in model.model.modules())
     return model, has_scale
 
 
@@ -218,7 +218,7 @@ def counts_to_dataframe(counts: dict[str, int]) -> pd.DataFrame:
 
 
 def load_benchmark_table() -> pd.DataFrame:
-    """Load benchmark_runs/table2_results.csv with numeric metric columns."""
+    """Load runs/benchmark_runs/table2_results.csv with numeric metric columns."""
     if not TABLE2_CSV_PATH.is_file():
         return pd.DataFrame()
 

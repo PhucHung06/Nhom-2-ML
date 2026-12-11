@@ -71,7 +71,7 @@ from ultralytics.nn.modules import (
     PArallel_Attention_double_SA,
 )
 
-from .modules.custom import SCALE
+from .modules.custom import SCALE, SCALEFull
 from ultralytics.utils import DEFAULT_CFG_DICT, LOGGER, YAML, colorstr, emojis
 from ultralytics.utils.checks import check_requirements, check_suffix, check_yaml
 from ultralytics.utils.loss import (
@@ -1626,7 +1626,7 @@ def parse_model(d, ch, verbose=True):
             args = [ch[f]]
         elif m is Concat:
             c2 = sum(ch[x] for x in f)
-        elif m is SCALE:
+        elif m in {SCALE, SCALEFull}:
             args = []
         elif m in frozenset(
             {Detect, WorldDetect, YOLOEDetect, Segment, YOLOESegment, Pose, OBB, ImagePoolingAttn, v10Detect}

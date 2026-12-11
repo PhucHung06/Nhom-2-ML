@@ -92,3 +92,90 @@ class SCALE(nn.Module):
         self.ca = CA(in_channels=8)
     def forward(self, x):
         return self.sa(x) + self.ca(x)
+
+
+class ParallelConvFull(nn.Module):
+    """Original research-paper parallel multi-scale convolution branch (in_channels=32)."""
+
+    def __init__(self, in_channels: int = 32):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Conv2d(3, 16, 3, padding=1),
+            nn.LeakyReLU(inplace=True),
+            nn.Conv2d(16, in_channels, 3, padding=1),
+            nn.LeakyReLU(inplace=True),
+        )
+        self.conv1 = nn.Conv2d(in_channels, in_channels, kernel_size=1, padding=0)
+        self.conv2 = nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=1)
+        self.conv3 = nn.Conv2d(in_channels, in_channels, kernel_size=5, padding=2)
+
+    def forward(self, x):
+        x = self.encoder(x)
+        return torch.cat([self.conv1(x), self.conv2(x), self.conv3(x)], dim=1)
+
+
+class SADoubleAttentionFull(nn.Module):
+    """Original research-paper dual spatial attention branch (3x3 and 5x5)."""
+
+    def __init__(self, in_channels: int = 32):
+        super().__init__()
+        self.parallel_conv = ParallelConvFull(in_channels)
+        self.attention1 = nn.Sequential(SpatialAttention(3))
+        self.attention2 = nn.Sequential(SpatialAttention(5))
+        self.decoder = nn.Sequential(
+            nn.Conv2d(in_channels * 6, in_channels * 3, 3, padding=1),
+            nn.LeakyReLU(inplace=True),
+            nn.Conv2d(in_channels * 3, in_channels, 3, padding=1),
+            nn.LeakyReLU(inplace=True),
+            nn.Conv2d(in_channels, 3, 3, padding=1),
+        )
+
+    def forward(self, x):
+        x = self.parallel_conv(x)
+        cat_attention = torch.cat([self.attention1(x), self.attention2(x)], dim=1)
+        return self.decoder(cat_attention)
+
+
+class SEBlockFull(nn.Module):
+    """Squeeze-and-Excitation block with reduction=16 matching SCALE.py."""
+
+    def __init__(self, channel: int, reduction: int = 16):
+        super().__init__()
+        self.avg_pool = nn.AdaptiveAvgPool2d(1)
+        self.fc = nn.Sequential(
+            nn.Linear(channel, channel // reduction, bias=False),
+            nn.ReLU(inplace=True),
+            nn.Linear(channel // reduction, channel, bias=False),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        b, c, _, _ = x.size()
+        y = self.avg_pool(x).view(b, c)
+        y = self.fc(y).view(b, c, 1, 1)
+        return x * y
+
+
+class CAFull(nn.Module):
+    """Original research-paper channel attention branch with Resblocks and SEBlock."""
+
+    def __init__(self, in_channels: int = 32):
+        super().__init__()
+        self.res1 = Resblock(3, in_channels)
+        self.se_block = SEBlockFull(channel=in_channels, reduction=16)
+        self.res2 = Resblock(in_channels, 3)
+
+    def forward(self, x):
+        return self.res2(self.se_block(self.res1(x)))
+
+
+class SCALEFull(nn.Module):
+    """Original research-paper SCALE module (PArallel_Attention_double_SA, in_channels=32)."""
+
+    def __init__(self, in_channels: int = 32):
+        super().__init__()
+        self.sa = SADoubleAttentionFull(in_channels=in_channels)
+        self.ca = CAFull(in_channels=in_channels)
+
+    def forward(self, x):
+        return self.sa(x) + self.ca(x)

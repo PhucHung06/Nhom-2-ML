@@ -26,17 +26,25 @@ def main() -> None:
     parser.add_argument("--fraction", type=float, default=1.0, help="Tỉ lệ tập train sử dụng (0.0 - 1.0)")
     parser.add_argument("--project", default=None, help="Thư mục gốc lưu kết quả (mặc định: runs/detect)")
     parser.add_argument("--name", default="yolov12n_scale", help="Tên thư mục lưu trong project")
+    parser.add_argument("--cache", default="ram", help="Cache dữ liệu khi train ('ram', 'disk', hoặc 'false')")
     parser.add_argument("--exist-ok", action="store_true", help="Cho phép ghi đè thư mục run nếu đã tồn tại")
     parser.add_argument("--resume", action="store_true", help="Tiếp tục train từ checkpoint last.pt")
     args = parser.parse_args()
 
     device = args.device if args.device is not None else ("0" if torch.cuda.is_available() else "cpu")
+    raw_cache = str(args.cache).strip().lower()
+    if raw_cache in ("false", "none", "0", ""):
+        cache_val = False
+    elif raw_cache == "true":
+        cache_val = True
+    else:
+        cache_val = raw_cache
 
     print(f"Ultralytics path: {ultralytics.__file__}")
-    print(f"Selected device: {device}")
+    print(f"Selected device: {device} | Cache: {cache_val}")
 
     model = YOLO(args.model)
-    has_scale = any(type(m).__name__ == "SCALE" for m in model.model.modules())
+    has_scale = any(type(m).__name__ in ("SCALE", "SCALEFull") for m in model.model.modules())
     print(f"Model: {args.model} | Has SCALE: {has_scale}")
 
     train_kwargs = dict(
@@ -50,6 +58,7 @@ def main() -> None:
         lr0=args.lr0,
         lrf=args.lrf,
         fraction=args.fraction,
+        cache=cache_val,
         name=args.name,
         exist_ok=args.exist_ok,
         resume=args.resume,

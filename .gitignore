@@ -1,6 +1,10 @@
-# Datasets (too large for Git)
+# Datasets & large archives (too large for Git)
 Datasets/
 QY_final_dataset/
+data/
+_archive/
+.tmp.drivedownload/
+.tmp.driveupload/
 
 # Python environments
 .venv/
