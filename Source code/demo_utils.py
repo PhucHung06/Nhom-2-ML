@@ -10,7 +10,7 @@ from typing import Any
 import cv2
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
@@ -19,9 +19,14 @@ if str(SRC_DIR) not in sys.path:
 from ultralytics import YOLO  # noqa: E402
 
 PROJECT_ROOT = SRC_DIR.parent
-BENCHMARK_DIR = PROJECT_ROOT / "runs" / "benchmark_runs"
 DATASET_DIR = PROJECT_ROOT / "data" / "QY_final_dataset"
-TABLE2_CSV_PATH = BENCHMARK_DIR / "table2_results.csv"
+VN_SAMPLE_DIR = PROJECT_ROOT / "data" / "vn_cctv" / "auto_labeled_2_clean" / "images"
+
+# Hai bộ trọng số: huấn luyện trên SFCHD (gốc) và trên dữ liệu CCTV Việt Nam.
+WEIGHT_GROUPS: dict[str, Path] = {
+    "SFCHD (gốc)": PROJECT_ROOT / "runs" / "benchmark_runs",
+    "CCTV Việt Nam": PROJECT_ROOT / "runs" / "benchmark_vn_cctv",
+}
 
 MODEL_REGISTRY: list[dict[str, Any]] = [
     {"name": "YOLOv5", "folder": "YOLOv5", "has_scale": False, "family": "YOLOv5"},
@@ -32,7 +37,6 @@ MODEL_REGISTRY: list[dict[str, Any]] = [
     {"name": "YOLOv12n", "folder": "YOLOv12n", "has_scale": False, "family": "YOLOv12n"},
     {"name": "YOLOv12n + SCALE", "folder": "YOLOv12n_SCALE", "has_scale": True, "family": "YOLOv12n"},
 ]
-
 CLASS_ORDER: list[str] = [
     "person",
     "helmet",
@@ -44,31 +48,45 @@ CLASS_ORDER: list[str] = [
 ]
 
 CLASS_META: dict[str, dict[str, str]] = {
-    "person": {"vi": "Người", "en": "Person", "role": "info", "role_vi": "Đối tượng"},
-    "helmet": {"vi": "Mũ bảo hộ", "en": "Safety Helmet", "role": "safe", "role_vi": "An toàn"},
-    "safety_clothes": {"vi": "Áo bảo hộ", "en": "Safety Clothing", "role": "safe", "role_vi": "An toàn"},
-    "self_clothes": {"vi": "Quần áo thường (Vi phạm)", "en": "Other Clothing", "role": "violation", "role_vi": "Vi phạm"},
-    "head": {"vi": "Đầu trần (Thiếu mũ)", "en": "Head", "role": "violation", "role_vi": "Vi phạm"},
-    "blur_clothes": {"vi": "Áo bị mờ", "en": "Blurred Clothing", "role": "blur", "role_vi": "Mờ / Xa"},
-    "blur_head": {"vi": "Đầu bị mờ", "en": "Blurred Head", "role": "blur", "role_vi": "Mờ / Xa"},
+    "person": {"vi": "Người", "short": "Người", "en": "Person", "role": "info", "role_vi": "Đối tượng"},
+    "helmet": {"vi": "Mũ bảo hộ", "short": "Có mũ", "en": "Safety Helmet", "role": "safe", "role_vi": "An toàn"},
+    "safety_clothes": {"vi": "Áo bảo hộ", "short": "Áo bảo hộ", "en": "Safety Clothing", "role": "safe", "role_vi": "An toàn"},
+    "self_clothes": {"vi": "Quần áo thường (Vi phạm)", "short": "Thiếu áo BH", "en": "Other Clothing", "role": "violation", "role_vi": "Vi phạm"},
+    "head": {"vi": "Đầu trần (Thiếu mũ)", "short": "Thiếu mũ", "en": "Head", "role": "violation", "role_vi": "Vi phạm"},
+    "blur_clothes": {"vi": "Áo bị mờ", "short": "Áo (mờ)", "en": "Blurred Clothing", "role": "blur", "role_vi": "Mờ / Xa"},
+    "blur_head": {"vi": "Đầu bị mờ", "short": "Đầu (mờ)", "en": "Blurred Head", "role": "blur", "role_vi": "Mờ / Xa"},
 }
 
-TABLE2_CLASS_COLS: list[str] = [
-    "Person",
-    "Safety Helmet",
-    "Safety Clothing",
-    "Other Clothing",
-    "Head",
-    "Blurred Clothing",
-    "Blurred Head",
-]
+def _model_scores(group: str) -> dict[str, float]:
+    """mAP(0.5:0.95) của từng mô hình: SFCHD lấy từ table2_results.csv, nhóm khác lấy epoch tốt nhất trong results.csv."""
+    base_dir = WEIGHT_GROUPS[group]
+    scores: dict[str, float] = {}
+    table2 = base_dir / "table2_results.csv"
+    if table2.is_file():
+        df = pd.read_csv(table2)
+        by_name = dict(zip(df["Method"], df["mAP(0.5:0.95)"]))
+        for entry in MODEL_REGISTRY:
+            if entry["name"] in by_name:
+                scores[entry["folder"]] = float(by_name[entry["name"]])
+        return scores
+    for entry in MODEL_REGISTRY:
+        csv = base_dir / entry["folder"] / "results.csv"
+        if csv.is_file():
+            df = pd.read_csv(csv)
+            df.columns = [c.strip() for c in df.columns]
+            if "metrics/mAP50-95(B)" in df:
+                scores[entry["folder"]] = float(df["metrics/mAP50-95(B)"].max())
+    return scores
 
 
-def get_available_models() -> list[dict[str, Any]]:
-    """Return metadata and weight file status for all 7 benchmark models."""
+def get_available_models(group: str | None = None) -> list[dict[str, Any]]:
+    """Mô hình của một bộ dữ liệu, xếp từ mạnh nhất đến yếu nhất theo mAP(0.5:0.95)."""
+    group = group or next(iter(WEIGHT_GROUPS))
+    base_dir = WEIGHT_GROUPS[group]
+    scores = _model_scores(group)
     models: list[dict[str, Any]] = []
     for entry in MODEL_REGISTRY:
-        weight_path = BENCHMARK_DIR / entry["folder"] / "weights" / "best.pt"
+        weight_path = base_dir / entry["folder"] / "weights" / "best.pt"
         exists = weight_path.is_file()
         size_mb = weight_path.stat().st_size / (1024 * 1024) if exists else 0.0
         models.append(
@@ -77,10 +95,25 @@ def get_available_models() -> list[dict[str, Any]]:
                 "weight_path": weight_path,
                 "exists": exists,
                 "size_mb": size_mb,
+                "group": group,
+                "score": scores.get(entry["folder"]),
             }
         )
+    models.sort(key=lambda m: m["score"] if m["score"] is not None else -1.0, reverse=True)
+    for rank, m in enumerate((m for m in models if m["exists"]), start=1):
+        m["rank"] = rank
     return models
 
+
+def load_vn_sample_paths(max_items: int = 300) -> list[Path]:
+    """Sample frames from the Vietnamese CCTV dataset."""
+    if not VN_SAMPLE_DIR.is_dir():
+        return []
+    paths = sorted(p for p in VN_SAMPLE_DIR.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
+    if len(paths) > max_items:
+        idx = np.linspace(0, len(paths) - 1, num=max_items, dtype=int)
+        paths = [paths[i] for i in idx]
+    return paths
 
 def load_val_sample_paths(max_items: int | None = None) -> list[Path]:
     """Load existing validation image paths from data/QY_final_dataset/val.txt."""
@@ -112,46 +145,104 @@ def load_yolo_model(weight_path: str | Path) -> tuple[YOLO, bool]:
     return model, has_scale
 
 
+ROLE_COLORS: dict[str, tuple[int, int, int]] = {
+    "info": (59, 130, 246),       # xanh dương - người
+    "safe": (34, 197, 94),        # xanh lá - đồ bảo hộ
+    "violation": (239, 68, 68),   # đỏ - vi phạm
+    "blur": (245, 158, 11),       # cam - mờ / xa
+}
+
+_FONT_CANDIDATES = [
+    "C:/Windows/Fonts/segoeui.ttf",
+    "C:/Windows/Fonts/arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+]
+
+
+def _load_font(size: int) -> ImageFont.ImageFont:
+    for path in _FONT_CANDIDATES:
+        if Path(path).is_file():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def draw_detections(image_rgb: np.ndarray, result: Any, names: dict[int, str]) -> np.ndarray:
+    """Vẽ bounding box bo góc, màu theo nhóm (an toàn/vi phạm/mờ) và nhãn tiếng Việt có dấu."""
+    img = Image.fromarray(image_rgb).convert("RGB")
+    w, h = img.size
+    scale = min(max(min(w, h) / 640.0, 0.8), 1.3)
+    thick = max(2, int(round(2.5 * scale)))
+    font = _load_font(max(12, int(round(13 * scale))))
+
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+    boxes = result.boxes
+    items = []
+    if boxes is not None and len(boxes) > 0:
+        for xyxy, cls, cf in zip(boxes.xyxy.tolist(), boxes.cls.tolist(), boxes.conf.tolist()):
+            items.append((xyxy, str(names.get(int(cls), int(cls))), float(cf)))
+    # Vẽ "person" trước để không che các nhãn khác
+    items.sort(key=lambda it: it[1] != "person")
+
+    for xyxy, cls_name, cf in items:
+        role = CLASS_META.get(cls_name, {}).get("role", "info")
+        r, g, b = ROLE_COLORS.get(role, ROLE_COLORS["info"])
+        x1, y1, x2, y2 = xyxy
+        if cls_name != "person":
+            odraw.rectangle([x1, y1, x2, y2], fill=(r, g, b, 45))
+    img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+    draw = ImageDraw.Draw(img)
+
+    placed: list[tuple[float, float, float, float]] = []
+
+    def _overlap(a, b) -> bool:
+        return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+    for xyxy, cls_name, cf in items:
+        meta = CLASS_META.get(cls_name, {})
+        color = ROLE_COLORS.get(meta.get("role", "info"), ROLE_COLORS["info"])
+        x1, y1, x2, y2 = xyxy
+        draw.rounded_rectangle([x1, y1, x2, y2], radius=max(2, thick), outline=color, width=thick)
+
+        text = f"{cls_name} {cf:.2f}"
+        tb = draw.textbbox((0, 0), text, font=font)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        pad = max(3, int(3 * scale))
+        bw, bh = tw + 2 * pad, th + 2 * pad
+        lx = max(0, min(x1, w - bw))
+        # Ưu tiên phía trên box; nếu trùng nhãn khác thì thử các vị trí khác để không chồng lên nhau
+        candidates = [y1 - bh, y1] + [y1 + bh * k for k in range(1, 6)] + [y1 - bh * k for k in range(2, 6)]
+        ly = candidates[0]
+        for cy in candidates:
+            cy = max(0, min(cy, h - bh))
+            if not any(_overlap((lx, cy, lx + bw, cy + bh), pr) for pr in placed):
+                ly = cy
+                break
+        else:
+            ly = max(0, min(candidates[0], h - bh))
+        placed.append((lx, ly, lx + bw, ly + bh))
+        draw.rounded_rectangle([lx, ly, lx + bw, ly + bh], radius=pad, fill=color)
+        draw.text((lx + pad - tb[0], ly + pad - tb[1]), text, font=font, fill=(255, 255, 255))
+    return np.array(img)
+
 def evaluate_ppe_status(counts: dict[str, int]) -> dict[str, Any]:
-    """Evaluate workplace PPE compliance status from per-class detection counts."""
+    """Đánh giá nhanh tuân thủ PPE từ số lượng từng class."""
     no_helmet = int(counts.get("head", 0))
     no_vest = int(counts.get("self_clothes", 0))
-    helmet = int(counts.get("helmet", 0))
-    vest = int(counts.get("safety_clothes", 0))
-    persons = int(counts.get("person", 0))
+    total = sum(int(v) for v in counts.values())
 
-    if no_helmet > 0 or no_vest > 0:
+    if no_helmet or no_vest:
         parts = []
-        if no_helmet > 0:
-            parts.append(f"{no_helmet} trường hợp đầu trần / thiếu mũ (head)")
-        if no_vest > 0:
-            parts.append(f"{no_vest} trường hợp mặc đồ thường / thiếu áo bảo hộ (self_clothes)")
-        return {
-            "level": "violation",
-            "title": "CẢNH BÁO VI PHẠM BẢO HỘ LAO ĐỘNG (PPE)",
-            "message": "Phát hiện " + " và ".join(parts) + ".",
-            "no_helmet": no_helmet,
-            "no_vest": no_vest,
-        }
-
-    if persons > 0 or helmet > 0 or vest > 0:
-        return {
-            "level": "safe",
-            "title": "ĐẠT CHUẨN AN TOÀN PPE",
-            "message": (
-                f"Không phát hiện vi phạm (Người: {persons}, Mũ bảo hộ: {helmet}, Áo bảo hộ: {vest})."
-            ),
-            "no_helmet": 0,
-            "no_vest": 0,
-        }
-
-    return {
-        "level": "empty",
-        "title": "CHƯA PHÁT HIỆN ĐỐI TƯỢNG",
-        "message": "Không phát hiện người hoặc trang bị PPE ở ngưỡng Confidence hiện tại.",
-        "no_helmet": 0,
-        "no_vest": 0,
-    }
+        if no_helmet:
+            parts.append(f"{no_helmet} thiếu mũ")
+        if no_vest:
+            parts.append(f"{no_vest} thiếu áo bảo hộ")
+        return {"level": "violation", "title": "Vi phạm", "message": ", ".join(parts),
+                "no_helmet": no_helmet, "no_vest": no_vest}
+    if total:
+        return {"level": "safe", "title": "Đạt", "message": "Không phát hiện vi phạm",
+                "no_helmet": 0, "no_vest": 0}
+    return {"level": "empty", "title": "Không có đối tượng", "message": "", "no_helmet": 0, "no_vest": 0}
 
 
 def run_inference(
@@ -177,11 +268,11 @@ def run_inference(
     elapsed_s = max(time.perf_counter() - t0, 1e-6)
 
     result = results[0]
-    plotted_bgr = result.plot()
-    annotated_rgb = cv2.cvtColor(plotted_bgr, cv2.COLOR_BGR2RGB)
 
-    counts: dict[str, int] = {cls_name: 0 for cls_name in CLASS_ORDER}
     names = result.names if hasattr(result, "names") else model.names
+    rgb_src = result.orig_img[..., ::-1]
+    annotated_rgb = draw_detections(np.ascontiguousarray(rgb_src), result, names)
+    counts: dict[str, int] = {cls_name: 0 for cls_name in CLASS_ORDER}
     if result.boxes is not None and result.boxes.cls is not None:
         for cls_idx in result.boxes.cls.tolist():
             cls_name = str(names.get(int(cls_idx), int(cls_idx)))
@@ -217,23 +308,3 @@ def counts_to_dataframe(counts: dict[str, int]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def load_benchmark_table() -> pd.DataFrame:
-    """Load runs/benchmark_runs/table2_results.csv with numeric metric columns."""
-    if not TABLE2_CSV_PATH.is_file():
-        return pd.DataFrame()
-
-    df = pd.read_csv(TABLE2_CSV_PATH)
-    for col in df.columns:
-        if col != "Method":
-            df[col] = pd.to_numeric(df[col], errors="coerce")
-    return df
-
-
-def enrich_benchmark_for_charts(df: pd.DataFrame) -> pd.DataFrame:
-    """Add Architecture (Baseline vs + SCALE) and Family columns for Altair charts."""
-    if df.empty:
-        return df
-    out = df.copy()
-    out["Architecture"] = np.where(out["Method"].str.contains("SCALE", na=False), "+ SCALE", "Baseline")
-    out["Family"] = out["Method"].str.replace(" + SCALE", "", regex=False)
-    return out

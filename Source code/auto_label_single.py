@@ -85,14 +85,27 @@ def compute_tiles(w: int, h: int, grid: int, overlap: float) -> list[tuple[int, 
     return tiles
 
 
-def per_class_nms(dets: list[list[float]], iou_thresh: float) -> list[list[float]]:
-    """Run confidence-sorted per-class NMS on [x1, y1, x2, y2, conf, cls_id]."""
+def per_class_nms(
+    dets: list[list[float]], iou_thresh: float, contain_thresh: float = 0.82
+) -> list[list[float]]:
+    """Run confidence-sorted per-class NMS + nested-box suppression on [x1, y1, x2, y2, conf, cls_id]."""
     kept: list[list[float]] = []
     for cid in range(len(CANONICAL_NAMES)):
         cls_dets = sorted([d for d in dets if int(d[5]) == cid], key=lambda x: x[4], reverse=True)
         cls_kept: list[list[float]] = []
         for d in cls_dets:
-            if not any(iou_xyxy(d[:4], k[:4]) > iou_thresh for k in cls_kept):
+            skip = False
+            for idx, k in enumerate(cls_kept):
+                if iou_xyxy(d[:4], k[:4]) > iou_thresh:
+                    skip = True
+                    break
+                if contain_xyxy(d[:4], k[:4]) > contain_thresh:
+                    # Keep the full-body box over a tile-sliced partial box
+                    if box_area_xyxy(d[:4]) > box_area_xyxy(k[:4]) * 1.15:
+                        cls_kept[idx] = d
+                    skip = True
+                    break
+            if not skip:
                 cls_kept.append(d)
         kept.extend(cls_kept)
     return kept
@@ -212,6 +225,15 @@ def run_auto_label(args: argparse.Namespace) -> None:
     )
     assert images, f"No images found in {source_dir}"
 
+    class_conf = {cid: args.conf for cid in range(len(CANONICAL_NAMES))}
+    if args.head_conf is not None:
+        class_conf[1] = args.head_conf
+        class_conf[4] = args.head_conf
+    if args.blur_conf is not None:
+        class_conf[5] = args.blur_conf
+        class_conf[6] = args.blur_conf
+    min_conf = min(class_conf.values())
+
     use_half = str(args.device).lower() != "cpu"
     print(f"Loading 7-class model: {model_path} on device={args.device} (half={use_half})...")
     model = YOLO(str(model_path))
@@ -234,7 +256,7 @@ def run_auto_label(args: argparse.Namespace) -> None:
         res_full = model.predict(
             im,
             imgsz=args.imgsz,
-            conf=args.conf,
+            conf=min_conf,
             iou=args.iou,
             device=args.device,
             half=use_half,
@@ -246,7 +268,10 @@ def run_auto_label(args: argparse.Namespace) -> None:
                 res_full.boxes.conf.cpu().numpy(),
                 res_full.boxes.cls.cpu().numpy(),
             ):
-                dets.append([float(xyxy[0]), float(xyxy[1]), float(xyxy[2]), float(xyxy[3]), float(conf_v), float(int(cls_v))])
+                cid = int(cls_v)
+                if float(conf_v) < class_conf.get(cid, args.conf):
+                    continue
+                dets.append([float(xyxy[0]), float(xyxy[1]), float(xyxy[2]), float(xyxy[3]), float(conf_v), float(cid)])
 
         # Overlapping tile inference for small/distant workers & helmets
         tiles = compute_tiles(w, h, args.tile_grid, args.tile_overlap)
@@ -255,7 +280,7 @@ def run_auto_label(args: argparse.Namespace) -> None:
             res_tiles = model.predict(
                 crops,
                 imgsz=args.tile_imgsz,
-                conf=args.conf,
+                conf=min_conf,
                 iou=args.iou,
                 device=args.device,
                 half=use_half,
@@ -269,13 +294,16 @@ def run_auto_label(args: argparse.Namespace) -> None:
                     rt.boxes.conf.cpu().numpy(),
                     rt.boxes.cls.cpu().numpy(),
                 ):
+                    cid = int(cls_v)
+                    if float(conf_v) < class_conf.get(cid, args.conf):
+                        continue
                     dets.append([
                         float(xyxy[0]) + tx1,
                         float(xyxy[1]) + ty1,
                         float(xyxy[2]) + tx1,
                         float(xyxy[3]) + ty1,
                         float(conf_v),
-                        float(int(cls_v)),
+                        float(cid),
                     ])
 
         merged = per_class_nms(dets, args.iou)
@@ -343,7 +371,7 @@ def run_auto_label(args: argparse.Namespace) -> None:
         "",
         f"- **Model:** `{model_path}`",
         f"- **Nguồn ảnh:** `{source_dir}` (**{len(images):,}** ảnh)",
-        f"- **Tham số:** `imgsz={args.imgsz}`, `tile={args.tile_grid}x{args.tile_grid}@{args.tile_imgsz}`, `conf={args.conf}`, `iou={args.iou}`, `device={args.device}`",
+        f"- **Tham số:** `imgsz={args.imgsz}`, `tile={args.tile_grid}x{args.tile_grid}@{args.tile_imgsz}`, `conf={args.conf}`, `head_conf={class_conf[1]}`, `blur_conf={class_conf[5]}`, `iou={args.iou}`, `device={args.device}`",
         f"- **Ảnh có nhãn (`images/`):** **{len(active_paths):,}**",
         f"- **Ảnh trống (`empty_frames/`):** **{empty_count:,}**",
         f"- **Tổng số box giữ lại:** **{total_boxes:,}** (trung bình **{total_boxes / max(1, len(active_paths)):.2f}** box/ảnh, conf TB **{mean_conf:.3f}**)",
@@ -378,10 +406,12 @@ def main() -> None:
     parser.add_argument("--source", default=r"d:\MLggcolab\data\vn_cctv\frames\images", help="Input images folder")
     parser.add_argument("--out", default=r"d:\MLggcolab\data\vn_cctv\auto_labeled_yolo11x", help="Output folder")
     parser.add_argument("--conf", type=float, default=0.25, help="Confidence threshold")
+    parser.add_argument("--head-conf", type=float, default=None, help="Optional confidence override for helmet (1) and head (4)")
+    parser.add_argument("--blur-conf", type=float, default=None, help="Optional confidence override for blur_head (5) and blur_clothes (6)")
     parser.add_argument("--iou", type=float, default=0.60, help="NMS IoU threshold")
-    parser.add_argument("--imgsz", type=int, default=1280, help="Full-image inference size")
-    parser.add_argument("--tile-grid", type=int, default=2, help="Tile grid size (2 = 2x2; <=1 disables)")
-    parser.add_argument("--tile-imgsz", type=int, default=640, help="Tile crop inference size")
+    parser.add_argument("--imgsz", type=int, default=640, help="Full-image inference size")
+    parser.add_argument("--tile-grid", type=int, default=3, help="Tile grid size (3 = 3x3; <=1 disables)")
+    parser.add_argument("--tile-imgsz", type=int, default=512, help="Tile crop inference size")
     parser.add_argument("--tile-overlap", type=float, default=0.20, help="Tile overlap ratio")
     parser.add_argument("--device", default="0", help="CUDA device or 'cpu'")
     parser.add_argument("--separate-empty", action="store_true", help="Move empty frames to empty_frames/")
