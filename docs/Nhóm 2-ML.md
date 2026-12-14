@@ -317,6 +317,9 @@ Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiế
 
 | Cấu hình Mô hình | `in_channels` | GFLOPS |
 | :---- | :---: | :---: |
+| `YOLOv8` (Baseline) | — | 8.7 |
+| `YOLOv8 + SCALE` (Hiện tại) | 8 | \~23.7\* |
+| `YOLOv8 + SCALE` (Lý thuyết) | 32 | \~200.4 |
 | `YOLOv11n` (Baseline) | — | 6.5 |
 | `YOLOv11n + SCALE` (Hiện tại) | 8 | \~21.5\* |
 | `YOLOv11n + SCALE` (Lý thuyết) | 32 | \~198.2 |
@@ -339,8 +342,10 @@ Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiế
 
 | SFCHD (12.372 ảnh) | VN CCTV (1.177 ảnh) |
 | :---: | :---: |
+| **`YOLOv8` (Baseline)** — *SFCHD* | **`YOLOv8` (Baseline)** — *VN CCTV* |
 | ![YOLOv8 Results SFCHD](../runs/benchmark_runs/YOLOv8/results.png) | ![YOLOv8 Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv8/results.png) |
 | ![YOLOv8 CM SFCHD](../runs/benchmark_runs/YOLOv8/confusion_matrix_normalized.png) | ![YOLOv8 CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv8/confusion_matrix_normalized.png) |
+| **`YOLOv8 + SCALE`** — *SFCHD* | **`YOLOv8 + SCALE`** — *VN CCTV* |
 | ![YOLOv8+SCALE Results SFCHD](../runs/benchmark_runs/YOLOv8_SCALE/results.png) | ![YOLOv8+SCALE Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv8_SCALE/results.png) |
 | ![YOLOv8+SCALE CM SFCHD](../runs/benchmark_runs/YOLOv8_SCALE/confusion_matrix_normalized.png) | ![YOLOv8+SCALE CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv8_SCALE/confusion_matrix_normalized.png) |
 
@@ -356,8 +361,10 @@ Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiế
 
 | SFCHD (12.372 ảnh) | VN CCTV (1.177 ảnh) |
 | :---: | :---: |
+| **`YOLOv11n` (Baseline)** — *SFCHD* | **`YOLOv11n` (Baseline)** — *VN CCTV* |
 | ![YOLOv11n Results SFCHD](../runs/benchmark_runs/YOLOv11n/results.png) | ![YOLOv11n Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv11n/results.png) |
 | ![YOLOv11n CM SFCHD](../runs/benchmark_runs/YOLOv11n/confusion_matrix_normalized.png) | ![YOLOv11n CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv11n/confusion_matrix_normalized.png) |
+| **`YOLOv11n + SCALE`** — *SFCHD* | **`YOLOv11n + SCALE`** — *VN CCTV* |
 | ![YOLOv11n+SCALE Results SFCHD](../runs/benchmark_runs/YOLOv11n_SCALE/results.png) | ![YOLOv11n+SCALE Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv11n_SCALE/results.png) |
 | ![YOLOv11n+SCALE CM SFCHD](../runs/benchmark_runs/YOLOv11n_SCALE/confusion_matrix_normalized.png) | ![YOLOv11n+SCALE CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv11n_SCALE/confusion_matrix_normalized.png) |
 
@@ -373,8 +380,10 @@ Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiế
 
 | SFCHD (12.372 ảnh) | VN CCTV (1.177 ảnh) |
 | :---: | :---: |
+| **`YOLOv12n` (Baseline)** — *SFCHD* | **`YOLOv12n` (Baseline)** — *VN CCTV* |
 | ![YOLOv12n Results SFCHD](../runs/benchmark_runs/YOLOv12n/results.png) | ![YOLOv12n Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv12n/results.png) |
 | ![YOLOv12n CM SFCHD](../runs/benchmark_runs/YOLOv12n/confusion_matrix_normalized.png) | ![YOLOv12n CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv12n/confusion_matrix_normalized.png) |
+| **`YOLOv12n + SCALE`** — *SFCHD* | **`YOLOv12n + SCALE`** — *VN CCTV* |
 | ![YOLOv12n+SCALE Results SFCHD](../runs/benchmark_runs/YOLOv12n_SCALE/results.png) | ![YOLOv12n+SCALE Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv12n_SCALE/results.png) |
 | ![YOLOv12n+SCALE CM SFCHD](../runs/benchmark_runs/YOLOv12n_SCALE/confusion_matrix_normalized.png) | ![YOLOv12n+SCALE CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv12n_SCALE/confusion_matrix_normalized.png) |
 
