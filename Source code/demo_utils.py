@@ -116,8 +116,9 @@ def load_vn_sample_paths(max_items: int = 300) -> list[Path]:
     return paths
 
 def load_val_sample_paths(max_items: int | None = None) -> list[Path]:
-    """Load existing validation image paths from data/QY_final_dataset/val.txt."""
-    val_txt = DATASET_DIR / "val.txt"
+    """Load sample image paths from data/QY_final_dataset/test.txt (fallback: val.txt)."""
+    test_txt = DATASET_DIR / "test.txt"
+    val_txt = test_txt if test_txt.is_file() else (DATASET_DIR / "val.txt")
     if not val_txt.is_file():
         return []
 

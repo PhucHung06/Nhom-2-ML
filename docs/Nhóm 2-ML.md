@@ -148,7 +148,7 @@ Tổng hợp số lượng bounding box và tỉ lệ (%) của **7 phân lớp*
 
 | Class | SFCHD (50.552 box) | VN CCTV (13.622 box) |
 | :---- | ----: | ----: |
-| `person` | 17.009 (33,65%) | 5.251 (38,55%) |
+| `person` | 17.009 (33,65%) | 5.251 (38,55%)&nbsp; |
 | `safety_clothes` | 14.812 (29,30%) | 1.902 (13,96%) |
 | `helmet` | 14.297 (28,28%) | 2.687 (19,73%) |
 | `self_clothes` | 779 (1,54%) | 2.694 (19,78%) |
@@ -156,7 +156,8 @@ Tổng hợp số lượng bounding box và tỉ lệ (%) của **7 phân lớp*
 | `blur_clothes` | 1.323 (2,62%) | 239 (1,75%) |
 | `blur_head` | 1.133 (2,24%) | 219 (1,61%) |
 
-- **Mất cân bằng lớp:** Nhóm phổ biến (`person`, `helmet`, `safety_clothes`) chiếm **\>91%** trên SFCHD và **\>72%** trên VN CCTV; nhóm hiếm/mờ (`head`, `blur_head`, `blur_clothes`) chỉ chiếm **\~7–8%** ở cả 2 tập.  
+Mất cân bằng lớp: Nhóm phổ biến (person, helmet, safety\_clothes) chiếm \>91% trên SFCHD và \>72% trên VN CCTV; nhóm hiếm/mờ (head, blur\_head, blur\_clothes) chỉ chiếm \~7–8% ở cả 2 tập.
+
 - **Khác biệt giữa 2 miền:** `self_clothes` chỉ chiếm **1,54%** ở SFCHD nhưng đạt **19,78%** ở VN CCTV, phản ánh thực tế công nhân mặc thường phục nhiều hơn trong dữ liệu tự thu thập *(chi tiết phân tích xem Phần II)*.
 
 ### 1.5 Lựa chọn độ đo đánh giá
@@ -214,13 +215,13 @@ Quá trình EDA được thực hiện thống nhất trên cùng bộ chỉ ti�
 - **Tổng kết nhận xét từ EDA:**  
   - **Đối tượng nhỏ chiếm tỉ lệ cao** ở cả 2 tập (`helmet` 41,7–56,9%, `blur_head` 55,7–95,7%) → giữ `imgsz = 512` và dùng nhánh *Spatial Attention* của **SCALE**.  
   - **Mất cân bằng & lệch miền (*domain shift*):** `self_clothes` tăng từ **1,54%** (SFCHD) lên **19,78%** (VN CCTV); 2 lớp mờ chỉ chiếm \~1,6–2,6% → đánh giá $\text{AP}_{0.5:0.95}$ từng lớp bên cạnh mAP tổng.  
-  - **Mật độ đông, thiếu sáng & lệch video ở VN CCTV:** Trung bình `11,57` box/ảnh, `14,70%` ảnh `<90` (cao gấp ~4 lần SFCHD `3,66%`), `vid11` chiếm 299 ảnh (`vid09–vid10` chỉ 12–14 ảnh) → dùng **Temporal Split** 70/15/15 từng video chống rò rỉ dữ liệu.
+  - **Mật độ đông, thiếu sáng & lệch video ở VN CCTV:** Trung bình `11,57` box/ảnh, `14,70%` ảnh `<90` (cao gấp \~4 lần SFCHD `3,66%`), `vid11` chiếm 299 ảnh (`vid09–vid10` chỉ 12–14 ảnh) → dùng **Temporal Split** 70/15/15 từng video chống rò rỉ dữ liệu.
 
 ---
 
 ## III. Tiền xử lý và làm sạch dữ liệu
 
-Dựa trên các phát hiện từ Phần II, dữ liệu ở cả 2 tập được chuẩn hóa về cùng định dạng YOLO 7 lớp và kích thước đầu vào `512×512`, nhưng áp dụng chiến lược chia tập và làm sạch phù hợp với đặc thù từng nguồn dữ liệu (**SFCHD** gộp `train.json` + `val.json` chia 70/15/15 với `seed=42`; **VN CCTV** trải qua chặng tạo nhãn 2 giai đoạn trước EDA và *Temporal Split* chống rò rỉ khung hình).
+Dựa trên các phát hiện từ Phần II, dữ liệu ở cả 2 tập được chuẩn hóa về cùng định dạng YOLO 7 lớp và kích thước đầu vào `512×512`, nhưng áp dụng chiến lược chia tập và làm sạch phù hợp với đặc thù từng nguồn dữ liệu (**SFCHD** gộp `train.json` \+ `val.json` chia 70/15/15 với `seed=42`; **VN CCTV** trải qua chặng tạo nhãn 2 giai đoạn trước EDA và *Temporal Split* chống rò rỉ khung hình).
 
 ```mermaid
 flowchart LR
@@ -402,7 +403,7 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 
 - **Trên VN CCTV (dữ liệu nhóm):** `YOLOv8` đạt `mAP(0.5) = 0.3282` cao nhất, trong khi `YOLOv8 + SCALE` dẫn đầu 2 lớp vùng đầu nhỏ (`Helmet = 0.1900`, `Head = 0.0815`) và `YOLOv11n + SCALE` cải thiện đều cả `mAP(0.5)` (`0.3082 → 0.3151`) lẫn `mAP(0.5:0.95)` (`0.1497 → 0.1530`). Các lớp mờ (`Blur Cl.`, `Blur Head`) rất thấp do số lượng mẫu ít (\~1,6–1,8%) và ảnh đông/nhỏ.  
 - **Đối chiếu với SFCHD:** `YOLOv8 + SCALE` dẫn đầu cả `mAP(0.5) = 0.6832` và `mAP(0.5:0.95) = 0.4315`; trên tập lớn, `+ SCALE` cải thiện `mAP(0.5:0.95)` ở cả 3 thế hệ (`YOLOv8`, `YOLOv11n`, `YOLOv12n`).  
-- **Lý do chênh lệch giữa 2 miền & nút thắt `in_channels = 8`:** Kết quả trên **VN CCTV** thấp hơn đáng kể so với **SFCHD** do 4 yếu tố cộng hưởng: (1) quy mô tập train nhỏ hơn ~10,5 lần (**823** vs **8.660** ảnh) nên mô hình khó hội tụ sâu; (2) mật độ người/vật thể đông gấp ~2,8 lần (**11,57** vs **4,09** box/ảnh), nhiều che khuất và camera đặt xa; (3) lệch phân bố lớp (`self_clothes` tăng từ **1,54%** lên **19,78%**) và 2 lớp mờ hiếm (`blur_clothes`, `blur_head` chỉ chiếm ~1,6–1,8%, phần lớn có AP `< 0.005`) kéo tụt `mAP` trung bình của cả 7 lớp; (4) đánh giá chặt chẽ bằng **Temporal Split 70/15/15** chống rò rỉ khung hình liên tiếp kết hợp giới hạn `in_channels = 8` (thay vì `32`) do VRAM.
+- **Lý do chênh lệch giữa 2 miền & nút thắt `in_channels = 8`:** Kết quả trên **VN CCTV** thấp hơn đáng kể so với **SFCHD** do 4 yếu tố cộng hưởng: (1) quy mô tập train nhỏ hơn \~10,5 lần (**823** vs **8.660** ảnh) nên mô hình khó hội tụ sâu; (2) mật độ người/vật thể đông gấp \~2,8 lần (**11,57** vs **4,09** box/ảnh), nhiều che khuất và camera đặt xa; (3) lệch phân bố lớp (`self_clothes` tăng từ **1,54%** lên **19,78%**) và 2 lớp mờ hiếm (`blur_clothes`, `blur_head` chỉ chiếm \~1,6–1,8%, phần lớn có AP `< 0.005`) kéo tụt `mAP` trung bình của cả 7 lớp; (4) đánh giá chặt chẽ bằng **Temporal Split 70/15/15** chống rò rỉ khung hình liên tiếp kết hợp giới hạn `in_channels = 8` (thay vì `32`) do VRAM.
 
 ### 5.3 Nghiên cứu tình huống & Phát hiện quan trọng
 
@@ -432,7 +433,7 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 - **Giới hạn VRAM & GFLOPS:** Cấu hình `in_channels = 32` đẩy độ phức tạp lên \~200 GFLOPS vượt quá GPU cục bộ → nhóm giảm `in_channels = 8`, `imgsz = 512`, `batch = 8` khi chạy thử nghiệm trên GPU cục bộ (và dùng `batch = 64` khi huấn luyện chính thức trên Google Colab T4).  
 - **Khó khăn về dữ liệu & cách xử lý:**  
   - *Gán nhãn & làm sạch dữ liệu thực tế (VN CCTV):* Ảnh công trường đông người, nhiều vật thể nhỏ nên gán nhãn thủ công từ đầu rất tốn công → nhóm dùng pipeline tự động 2 giai đoạn (`YOLO11x` \+ `Qwen3-VL-4B`), hậu xử lý hình học (loại 83 ảnh trống) và kiểm duyệt lại trên **Roboflow**.  
-  - *Mất cân bằng lớp & rò rỉ dữ liệu:* Nhóm lớp mờ (`blur_head`, `blur_clothes`) chỉ chiếm ~1,6–1,8% và các khung hình video liên tiếp dễ trùng lặp → nhóm dùng **Temporal Split 70/15/15** theo từng video, giữ nguyên phân bố tự nhiên và theo dõi riêng $\text{AP}_{0.5:0.95}$ từng lớp.
+  - *Mất cân bằng lớp & rò rỉ dữ liệu:* Nhóm lớp mờ (`blur_head`, `blur_clothes`) chỉ chiếm \~1,6–1,8% và các khung hình video liên tiếp dễ trùng lặp → nhóm dùng **Temporal Split 70/15/15** theo từng video, giữ nguyên phân bố tự nhiên và theo dõi riêng $\text{AP}_{0.5:0.95}$ từng lớp.
 
 ### 6.3 Hạn chế của nghiên cứu
 

@@ -85,7 +85,7 @@ def main() -> None:
     parser.add_argument("--data", default="data.yaml", help="Đường dẫn file data.yaml")
     parser.add_argument("--imgsz", type=int, default=512, help="Kích thước ảnh đánh giá")
     parser.add_argument("--batch", type=int, default=16, help="Batch size đánh giá")
-    parser.add_argument("--split", default="val", choices=["val", "test"], help="Tập đánh giá (val hoặc test)")
+    parser.add_argument("--split", default="test", choices=["val", "test"], help="Tập đánh giá (val hoặc test, mặc định: test)")
     parser.add_argument("--device", default=None, help="Thiết bị ('0', 'cpu', ...)")
     parser.add_argument("--out-csv", default="table2_results.csv", help="File CSV xuất kết quả")
     parser.add_argument("--out-md", default="table2_results.md", help="File Markdown xuất kết quả")

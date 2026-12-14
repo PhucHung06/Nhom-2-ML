@@ -109,9 +109,11 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
 
     train_imgs = read_split_list(dataset_dir / "train.txt", dataset_dir)
     val_imgs = read_split_list(dataset_dir / "val.txt", dataset_dir)
+    test_txt = dataset_dir / "test.txt"
+    test_imgs = read_split_list(test_txt, dataset_dir) if test_txt.exists() else []
 
-    splits = [("train", train_imgs), ("val", val_imgs)]
-    cls_counts = {"train": Counter(), "val": Counter()}
+    splits = [("train", train_imgs), ("val", val_imgs), ("test", test_imgs)]
+    cls_counts = {"train": Counter(), "val": Counter(), "test": Counter()}
     boxes_per_img: list[int] = []
     res_counter: Counter[tuple[int, int]] = Counter()
     heights_pct: dict[int, list[float]] = defaultdict(list)
@@ -119,7 +121,7 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
     centers_xy: dict[int, list[tuple[float, float]]] = defaultdict(list)
     brightness_vals: list[float] = []
     cooc = np.zeros((len(CANONICAL_NAMES), len(CANONICAL_NAMES)), dtype=np.int64)
-    vid_split_stats: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    vid_split_stats: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])
 
     integrity = {
         "missing_img": 0,
@@ -131,11 +133,12 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
         "non_positive": 0,
     }
 
-    split_img_counts = {"train": 0, "val": 0}
+    split_img_counts = {"train": 0, "val": 0, "test": 0}
     lbl_dir = dataset_dir / "labels"
 
+    sp_index_map = {"train": 0, "val": 1, "test": 2}
     for sp_name, img_list in splits:
-        sp_idx = 0 if sp_name == "train" else 1
+        sp_idx = sp_index_map[sp_name]
         for img_path in img_list:
             if not img_path.exists():
                 integrity["missing_img"] += 1
@@ -184,14 +187,18 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
     plt.rcParams.update({"font.size": 10})
     x = np.arange(len(CANONICAL_NAMES))
 
-    # 01. Class distribution (Train vs Val)
+    # 01. Class distribution (Train vs Val vs Test)
     tr_vals = [cls_counts["train"][i] for i in range(len(CANONICAL_NAMES))]
     va_vals = [cls_counts["val"][i] for i in range(len(CANONICAL_NAMES))]
-    fig, ax = plt.subplots(figsize=(11, 5.5))
-    b1 = ax.bar(x - 0.18, tr_vals, 0.36, label="Train (80%)", color="#2b7bba")
-    b2 = ax.bar(x + 0.18, va_vals, 0.36, label="Val (20%)", color="#e67e22")
-    ax.bar_label(b1, padding=2, fontsize=8)
-    ax.bar_label(b2, padding=2, fontsize=8)
+    te_vals = [cls_counts["test"][i] for i in range(len(CANONICAL_NAMES))]
+    fig, ax = plt.subplots(figsize=(12, 5.5))
+    w_bar = 0.26
+    b1 = ax.bar(x - w_bar, tr_vals, w_bar, label="Train (70%)", color="#2b7bba")
+    b2 = ax.bar(x, va_vals, w_bar, label="Val (15%)", color="#e67e22")
+    b3 = ax.bar(x + w_bar, te_vals, w_bar, label="Test (15%)", color="#27ae60")
+    ax.bar_label(b1, padding=2, fontsize=7)
+    ax.bar_label(b2, padding=2, fontsize=7)
+    ax.bar_label(b3, padding=2, fontsize=7)
     ax.set_xticks(x)
     ax.set_xticklabels(CANONICAL_NAMES, rotation=15)
     ax.set_ylabel("Số lượng Bounding Box")
@@ -257,12 +264,12 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
 
     # 04. Brightness distribution
     b_arr = np.array(brightness_vals, dtype=np.float32)
-    low_cnt = int((b_arr < 60.0).sum())
+    low_cnt = int((b_arr < 90.0).sum())
     high_cnt = int((b_arr > 195.0).sum())
     tot_img = len(b_arr) or 1
     fig, ax = plt.subplots(figsize=(9.5, 4.5))
     ax.hist(b_arr, bins=32, range=(0, 255), color="#34495e", edgecolor="white", alpha=0.85)
-    ax.axvspan(0, 60, color="#2c3e50", alpha=0.18, label=f"Thiếu sáng (<60): {low_cnt} ({low_cnt*100/tot_img:.1f}%)")
+    ax.axvspan(0, 90, color="#2c3e50", alpha=0.18, label=f"Thiếu sáng (<90): {low_cnt} ({low_cnt*100/tot_img:.1f}%)")
     ax.axvspan(195, 255, color="#f39c12", alpha=0.18, label=f"Dư sáng (>195): {high_cnt} ({high_cnt*100/tot_img:.1f}%)")
     ax.axvline(float(b_arr.mean()), color="#e74c3c", linestyle="--", linewidth=1.6, label=f"Mean = {b_arr.mean():.1f}")
     ax.set_xlabel("Độ sáng trung bình ảnh (0–255)")
@@ -314,15 +321,17 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
         vx = np.arange(len(vids))
         v_tr = [vid_split_stats[v][0] for v in vids]
         v_va = [vid_split_stats[v][1] for v in vids]
+        v_te = [vid_split_stats[v][2] for v in vids]
         fig, ax = plt.subplots(figsize=(12, 5))
-        ax.bar(vx, v_tr, label="Train (80% đầu)", color="#27ae60")
-        ax.bar(vx, v_va, bottom=v_tr, label="Val (20% cuối)", color="#f39c12")
-        for i, (t_v, va_v) in enumerate(zip(v_tr, v_va)):
-            ax.text(i, t_v + va_v + 2, f"{t_v + va_v}", ha="center", fontsize=8)
+        ax.bar(vx, v_tr, label="Train (70% đầu)", color="#27ae60")
+        ax.bar(vx, v_va, bottom=v_tr, label="Val (15% giữa)", color="#f39c12")
+        ax.bar(vx, v_te, bottom=np.array(v_tr) + np.array(v_va), label="Test (15% cuối)", color="#e74c3c")
+        for i, (t_v, va_v, te_v) in enumerate(zip(v_tr, v_va, v_te)):
+            ax.text(i, t_v + va_v + te_v + 2, f"{t_v + va_v + te_v}", ha="center", fontsize=8)
         ax.set_xticks(vx)
         ax.set_xticklabels(vids)
         ax.set_ylabel("Số ảnh")
-        ax.set_title(f"Phân bố ảnh theo Video (Temporal Split 80/20) — {title}")
+        ax.set_title(f"Phân bố ảnh theo Video (Temporal Split 70/15/15) — {title}")
         ax.legend()
         ax.grid(axis="y", alpha=0.3)
         plt.tight_layout()
@@ -332,16 +341,17 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
     # Write eda_report.md
     total_tr_b = sum(cls_counts["train"].values())
     total_va_b = sum(cls_counts["val"].values())
-    total_all_b = total_tr_b + total_va_b
-    tot_valid_imgs = split_img_counts["train"] + split_img_counts["val"]
+    total_te_b = sum(cls_counts["test"].values())
+    total_all_b = total_tr_b + total_va_b + total_te_b
+    tot_valid_imgs = split_img_counts["train"] + split_img_counts["val"] + split_img_counts["test"]
 
     md = [
         f"# Báo cáo EDA — {title}",
         "",
         f"- **Thư mục dữ liệu:** `{dataset_dir}`",
-        f"- **Tổng số ảnh hợp lệ:** **{tot_valid_imgs:,}** (`Train: {split_img_counts['train']:,}` / `Val: {split_img_counts['val']:,}`)",
-        f"- **Tổng số bounding box:** **{total_all_b:,}** (`Train: {total_tr_b:,}` / `Val: {total_va_b:,}` | trung bình **{mean_b:.2f}** box/ảnh, trung vị **{med_b:.1f}**)",
-        f"- **Độ sáng ảnh (0–255):** trung bình **{b_arr.mean():.1f}**, trung vị **{np.median(b_arr):.1f}** | thiếu sáng (`<60`): **{low_cnt:,}** ({low_cnt*100/tot_img:.2f}%) | dư sáng (`>195`): **{high_cnt:,}** ({high_cnt*100/tot_img:.2f}%)",
+        f"- **Tổng số ảnh hợp lệ:** **{tot_valid_imgs:,}** (`Train: {split_img_counts['train']:,}` / `Val: {split_img_counts['val']:,}` / `Test: {split_img_counts['test']:,}`)",
+        f"- **Tổng số bounding box:** **{total_all_b:,}** (`Train: {total_tr_b:,}` / `Val: {total_va_b:,}` / `Test: {total_te_b:,}` | trung bình **{mean_b:.2f}** box/ảnh, trung vị **{med_b:.1f}**)",
+        f"- **Độ sáng ảnh (0–255):** trung bình **{b_arr.mean():.1f}**, trung vị **{np.median(b_arr):.1f}** | thiếu sáng (`<90`): **{low_cnt:,}** ({low_cnt*100/tot_img:.2f}%) | dư sáng (`>195`): **{high_cnt:,}** ({high_cnt*100/tot_img:.2f}%)",
         "",
         "## 1. Kiểm tra toàn vẹn dữ liệu",
         "",
@@ -355,16 +365,17 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
         f"| Box `w, h <= 0` | {integrity['non_positive']:,} |",
         f"| Tọa độ ngoài `[0, 1]` | {integrity['out_of_bounds']:,} |",
         "",
-        "## 2. Phân bố 7 Class (Train vs Val)",
+        "## 2. Phân bố 7 Class (Train vs Val vs Test)",
         "",
-        "| ID | Class | Train | Val | Tổng | Tỉ lệ (%) | Small (<32²) | Medium | Large | Height Median (%) |",
-        "| :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| ID | Class | Train | Val | Test | Tổng | Tỉ lệ (%) | Small (<32²) | Medium | Large | Height Median (%) |",
+        "| :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     class_pcts = []
     for cid, cname in enumerate(CANONICAL_NAMES):
         tr_c = cls_counts["train"][cid]
         va_c = cls_counts["val"][cid]
-        tot_c = tr_c + va_c
+        te_c = cls_counts["test"][cid]
+        tot_c = tr_c + va_c + te_c
         pct_c = tot_c * 100.0 / max(1, total_all_b)
         class_pcts.append(pct_c)
         s_pct = coco_scales[cid]["small"] * 100.0 / max(1, tot_c)
@@ -372,7 +383,7 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
         l_pct = coco_scales[cid]["large"] * 100.0 / max(1, tot_c)
         h_med = float(np.median(heights_pct[cid])) if heights_pct[cid] else 0.0
         md.append(
-            f"| {cid} | `{cname}` | {tr_c:,} | {va_c:,} | {tot_c:,} | {pct_c:.2f}% | {s_pct:.1f}% | {m_pct:.1f}% | {l_pct:.1f}% | {h_med:.2f}% |"
+            f"| {cid} | `{cname}` | {tr_c:,} | {va_c:,} | {te_c:,} | {tot_c:,} | {pct_c:.2f}% | {s_pct:.1f}% | {m_pct:.1f}% | {l_pct:.1f}% | {h_med:.2f}% |"
         )
 
     md.extend([
@@ -390,12 +401,12 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
             "",
             "## 4. Phân bố Temporal Split theo từng Video",
             "",
-            "| Video | Train (80% đầu) | Val (20% cuối) | Tổng ảnh |",
-            "| :--- | ---: | ---: | ---: |",
+            "| Video | Train (70% đầu) | Val (15% giữa) | Test (15% cuối) | Tổng ảnh |",
+            "| :--- | ---: | ---: | ---: | ---: |",
         ])
         for vid in sorted(vid_split_stats.keys()):
-            t_v, va_v = vid_split_stats[vid]
-            md.append(f"| `{vid}` | {t_v} | {va_v} | {t_v + va_v} |")
+            t_v, va_v, te_v = vid_split_stats[vid]
+            md.append(f"| `{vid}` | {t_v} | {va_v} | {te_v} | {t_v + va_v + te_v} |")
 
     (out_dir / "eda_report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
@@ -404,6 +415,7 @@ def analyze_dataset(key: str, cfg: dict) -> dict:
         "tot_imgs": tot_valid_imgs,
         "train_imgs": split_img_counts["train"],
         "val_imgs": split_img_counts["val"],
+        "test_imgs": split_img_counts["test"],
         "tot_boxes": total_all_b,
         "mean_boxes": mean_b,
         "med_boxes": med_b,
@@ -447,7 +459,7 @@ def make_comparison_chart(res_sfchd: dict, res_vn: dict) -> None:
     ax = axes[2]
     ax.hist(res_sfchd["brightness_vals"], bins=32, range=(0, 255), density=True, alpha=0.5, label="SFCHD", color="#2b7bba")
     ax.hist(res_vn["brightness_vals"], bins=32, range=(0, 255), density=True, alpha=0.5, label="VN CCTV", color="#e67e22")
-    ax.axvline(60, color="#2c3e50", linestyle="--", linewidth=1.2, label="Ngưỡng tối (60)")
+    ax.axvline(90, color="#2c3e50", linestyle="--", linewidth=1.2, label="Ngưỡng tối (90)")
     ax.axvline(195, color="#f39c12", linestyle="--", linewidth=1.2, label="Ngưỡng chói (195)")
     ax.set_xlabel("Độ sáng trung bình (0–255)")
     ax.set_ylabel("Mật độ")
@@ -473,12 +485,12 @@ def write_root_readme(res_sfchd: dict, res_vn: dict) -> None:
         "",
         "| Chỉ tiêu | SFCHD | VN CCTV |",
         "| :--- | ---: | ---: |",
-        f"| Tổng ảnh | {res_sfchd['tot_imgs']:,} (`{res_sfchd['train_imgs']:,}` / `{res_sfchd['val_imgs']:,}`) | {res_vn['tot_imgs']:,} (`{res_vn['train_imgs']:,}` / `{res_vn['val_imgs']:,}`) |",
+        f"| Tổng ảnh | {res_sfchd['tot_imgs']:,} (`{res_sfchd['train_imgs']:,}` / `{res_sfchd['val_imgs']:,}` / `{res_sfchd['test_imgs']:,}`) | {res_vn['tot_imgs']:,} (`{res_vn['train_imgs']:,}` / `{res_vn['val_imgs']:,}` / `{res_vn['test_imgs']:,}`) |",
         f"| Tổng Bounding Box | {res_sfchd['tot_boxes']:,} | {res_vn['tot_boxes']:,} |",
         f"| Box / ảnh (TB / Median) | {res_sfchd['mean_boxes']:.2f} / {res_sfchd['med_boxes']:.1f} | {res_vn['mean_boxes']:.2f} / {res_vn['med_boxes']:.1f} |",
         f"| Số độ phân giải | {res_sfchd['num_resolutions']} | {res_vn['num_resolutions']} |",
         f"| Độ sáng TB (0–255) | {res_sfchd['mean_bright']:.1f} | {res_vn['mean_bright']:.1f} |",
-        f"| Ảnh thiếu sáng (<60) | {res_sfchd['low_bright_pct']:.2f}% | {res_vn['low_bright_pct']:.2f}% |",
+        f"| Ảnh thiếu sáng (<90) | {res_sfchd['low_bright_pct']:.2f}% | {res_vn['low_bright_pct']:.2f}% |",
         f"| Ảnh dư sáng (>195) | {res_sfchd['high_bright_pct']:.2f}% | {res_vn['high_bright_pct']:.2f}% |",
     ]
     (EDA_ROOT / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
