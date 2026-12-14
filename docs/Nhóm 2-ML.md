@@ -92,12 +92,13 @@ flowchart TD
   - III.1 Tiền xử lý tập dữ liệu SFCHD (12.372 ảnh)  
   - III.2 Tiền xử lý tập dữ liệu VN CCTV (1.177 ảnh — Dữ liệu nhóm)  
 - **IV. Xây dựng và đánh giá các mô hình**  
-  - 4.1 Phương pháp đề xuất — Mô-đun SCALE  
-  - 4.2 Thiết lập thực nghiệm & Độ phức tạp tính toán  
-  - 4.3 Mô hình Baseline (`YOLOv5`, `YOLOv8`)  
-  - 4.4 Mô hình `YOLOv8 + SCALE`  
-  - 4.5 Mô hình `YOLOv11n` & `YOLOv11n + SCALE`  
-  - 4.6 Mô hình `YOLOv12n` & `YOLOv12n + SCALE`  
+  - 4.1 Tổng quan kiến trúc YOLO và sự tiến hóa qua các phiên bản  
+  - 4.2 Phương pháp đề xuất — Mô-đun SCALE  
+  - 4.3 Thiết lập thực nghiệm & Độ phức tạp tính toán  
+  - 4.4 Mô hình Baseline (`YOLOv5`, `YOLOv8`)  
+  - 4.5 Mô hình `YOLOv8 + SCALE`  
+  - 4.6 Mô hình `YOLOv11n` & `YOLOv11n + SCALE`  
+  - 4.7 Mô hình `YOLOv12n` & `YOLOv12n + SCALE`  
 - **V. So sánh kết quả các mô hình học máy trên bộ dữ liệu kiểm tra**  
   - 5.1 Tổng hợp các chỉ số đánh giá trên tập kiểm tra  
   - 5.2 Phân tích và so sánh hiệu năng mô hình  
@@ -269,14 +270,54 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 
 ## IV. Xây dựng và đánh giá các mô hình
 
-### 4.1 Phương pháp đề xuất — Mô-đun SCALE
+### 4.1 Tổng quan kiến trúc YOLO và sự tiến hóa qua các phiên bản
+
+Họ mô hình **YOLO** (*You Only Look Once*) định hình lại lĩnh vực phát hiện đối tượng thời gian thực thông qua cơ chế phát hiện một giai đoạn (*One-Stage Detector*). Khác với các phương pháp hai giai đoạn truyền thống (như Faster R-CNN) vốn tạo ra các vùng đề xuất (*Region Proposals*) trước khi phân loại, YOLO chuyển đổi bài toán phát hiện đối tượng thành một bài toán hồi quy đơn nhất: ảnh đầu vào được chia thành lưới ô ($S \times S$), và mô hình dự đoán đồng thời tọa độ khung bao (*bounding box*) cùng phân phối xác suất phân lớp cho toàn bộ các đối tượng trong duy nhất một lần truyền thẳng (*single forward pass*). Cơ chế này mang lại tốc độ suy luận vượt bậc, đáp ứng yêu cầu cảnh báo an toàn thời gian thực 24/7 tại các công trường xây dựng.
+
+Trong bài toán giám sát PPE, kiến trúc tổng quát của YOLO bao gồm **3 thành phần cốt lõi**:
+
+- **Backbone (Mạng xương sống):** Đảm nhiệm việc trích xuất các đặc trưng phân cấp từ ảnh thô. Các tầng nông trích xuất thông tin hình học, đường biên mũ bảo hộ và màu sắc áo phản quang; trong khi các tầng sâu trích xuất đặc trưng ngữ nghĩa mức cao về tư thế và sự hiện diện của công nhân. Đây chính là vị trí lý tưởng để cấy ghép mô-đun **SCALE** (ngay sau các khối tích chập cấp thấp) nhằm thanh lọc nhiễu ảnh và khôi phục tín hiệu thiếu sáng trước khi lan truyền sâu hơn.
+- **Neck (Phần cổ):** Cấu trúc dạng Kim tự tháp Đặc trưng (*FPN/PANet*), thực hiện nhiệm vụ tổng hợp và hợp nhất đặc trưng đa tỉ lệ (*multi-scale feature fusion*) theo cả hai chiều từ trên xuống và từ dưới lên. Khối này giữ vai trò sống còn trong việc phát hiện mũ bảo hộ hoặc các đầu người bị che khuất ở tỷ lệ điểm ảnh cực nhỏ khi camera an ninh được bố trí từ các góc bao quát trên cao.
+- **Head (Phần đầu):** Thực hiện các nhánh dự đoán cuối cùng bao gồm phân loại 7 lớp PPE (`Person`, `Safety Helmet`, `Safety Clothing`, `Other Clothing`, `Head`, `Blurred Clothing`, `Blurred Head`), hồi quy tọa độ khung bao $(x, y, w, h)$ và điểm tin cậy phát hiện (*confidence score / IoU score*).
+
+![Hình 1: Kiến trúc tổng quát mạng YOLO](images/yolo_architecture.jpg) *Hình 1: Kiến trúc tổng quát của họ mô hình YOLO (Backbone, Neck/FPN, Head và hàm mất mát).*
+
+Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiến trúc qua 4 thế hệ YOLO tiêu biểu được ứng dụng và khảo sát trong nghiên cứu này:
+
+| Phiên bản | Đặc trưng kiến trúc cốt lõi | Cơ chế phát hiện & Trích xuất đặc trưng | Ý nghĩa đối với bài toán giám sát PPE |
+| :--- | :--- | :--- | :--- |
+| **`YOLOv5`** | Sử dụng khối `C3` (*Cross Stage Partial Bottleneck* với 3 Conv), tích hợp `SPPF` (*Spatial Pyramid Pooling - Fast*). | Cơ chế *Anchor-Based* (dựa trên các khung neo tiền định sẵn); ghép chung đầu phân loại và định vị tọa độ. | Đóng vai trò đường cơ sở (*baseline*) ổn định, chi phí tính toán thấp (`mAP(0.5) = 0.6785` trên SFCHD); tuy nhiên gặp khó khăn với đối tượng nhỏ/mờ nhòe (`Blur Head: 0.1229` trên SFCHD; `Recall = 0.2756` trên VN CCTV) do sự phụ thuộc cứng nhắc vào kích thước khung neo cố định. |
+| **`YOLOv8`** | Thay thế khối `C3` bằng khối `C2f` (tăng số lượng đường truyền gradient chéo); loại bỏ hoàn toàn khung neo (*Anchor-Free*). | Đầu phát hiện tách rời (*Decoupled Head*) độc lập giữa bài toán phân lớp và định vị; cơ chế phân bổ mẫu động *Task-Aligned Assigner*. | Tăng tốc độ hội tụ và độ linh hoạt khi đối tượng PPE thay đổi kích thước liên tục; dẫn đầu trên VN CCTV (`mAP(0.5) = 0.3282`) và kết hợp rất mượt mà với mô-đun **SCALE**, giúp `YOLOv8 + SCALE` đạt hiệu năng cao nhất trên SFCHD (`mAP(0.5) = 0.6832`, `mAP(0.5:0.95) = 0.4315`) và dẫn đầu 2 lớp vùng đầu nhỏ trên VN CCTV (`Helmet: 0.1900`, `Head: 0.0815`). |
+| **`YOLOv11n`** | Cải tiến khối trích xuất `C3k2` (kết hợp các phép tích chập nhân nhỏ linh hoạt); tích hợp mô-đun `C2PSA` (`C2f` với *Pyramid Spatial Attention*). | Tối ưu hóa sâu đường truyền đặc trưng; loại bỏ các tích chập dư thừa để duy trì số lượng FLOPS tối thiểu. | Hiệu năng tính toán tối ưu (`6.5` GFLOPS); khi kết hợp **SCALE** đạt `Other Cl.: 0.5036` và `Blur Head: 0.1299` trên SFCHD, đồng thời cải thiện đều cả `mAP(0.5)` (`0.3082 → 0.3151`) và `mAP(0.5:0.95)` (`0.1497 → 0.1530`) trên VN CCTV. |
+| **`YOLOv12n`** | Chuyển dịch sang kiến trúc lấy cơ chế chú ý làm trung tâm (*Attention-Centric*); triển khai *Area Attention* (`A2C2f`) và khối `R-ELAN` (*Residual Efficient Layer Aggregation Network*). | Thay thế các lớp tích chập cục bộ bằng các khối cơ chế chú ý vùng nhằm khai thác mối liên hệ ngữ cảnh toàn cục nhưng kiểm soát độ phức tạp ở mức tuyến tính. | Nhẹ nhất (`6.3` GFLOPS); trên tập đủ lớn (**SFCHD**), `+ SCALE` giúp tăng cả 2 chỉ số `mAP` (`mAP(0.5:0.95)` từ `0.4231 → 0.4293`) và cải thiện rõ các lớp mờ (`Blur Cl.` dẫn đầu `0.2168`, `Blur Head` từ `0.1191 → 0.1295`); tuy nhiên trên tập nhỏ (**VN CCTV**) dễ bị giảm Recall khi giới hạn `in_channels = 8`. |
+
+### 4.2 Phương pháp đề xuất — Mô-đun SCALE
+
+Họ mô hình **YOLO** (*You Only Look Once*) định hình lại lĩnh vực phát hiện đối tượng thời gian thực thông qua cơ chế phát hiện một giai đoạn (*One-Stage Detector*). Khác với các phương pháp hai giai đoạn truyền thống (như Faster R-CNN) vốn tạo ra các vùng đề xuất (*Region Proposals*) trước khi phân loại, YOLO chuyển đổi bài toán phát hiện đối tượng thành một bài toán hồi quy đơn nhất: ảnh đầu vào được chia thành lưới ô ($S \times S$), và mô hình dự đoán đồng thời tọa độ khung bao (*bounding box*) cùng phân phối xác suất phân lớp cho toàn bộ các đối tượng trong duy nhất một lần truyền thẳng (*single forward pass*). Cơ chế này mang lại tốc độ suy luận vượt bậc, đáp ứng yêu cầu cảnh báo an toàn thời gian thực 24/7 tại các công trường xây dựng.
+
+Trong bài toán giám sát PPE, kiến trúc tổng quát của YOLO bao gồm **3 thành phần cốt lõi**:
+
+- **Backbone (Mạng xương sống):** Đảm nhiệm việc trích xuất các đặc trưng phân cấp từ ảnh thô. Các tầng nông trích xuất thông tin hình học, đường biên mũ bảo hộ và màu sắc áo phản quang; trong khi các tầng sâu trích xuất đặc trưng ngữ nghĩa mức cao về tư thế và sự hiện diện của công nhân. Đây chính là vị trí lý tưởng để cấy ghép mô-đun **SCALE** (ngay sau các khối tích chập cấp thấp) nhằm thanh lọc nhiễu ảnh và khôi phục tín hiệu thiếu sáng trước khi lan truyền sâu hơn.
+- **Neck (Phần cổ):** Cấu trúc dạng Kim tự tháp Đặc trưng (*FPN/PANet*), thực hiện nhiệm vụ tổng hợp và hợp nhất đặc trưng đa tỉ lệ (*multi-scale feature fusion*) theo cả hai chiều từ trên xuống và từ dưới lên. Khối này giữ vai trò sống còn trong việc phát hiện mũ bảo hộ hoặc các đầu người bị che khuất ở tỷ lệ điểm ảnh cực nhỏ khi camera an ninh được bố trí từ các góc bao quát trên cao.
+- **Head (Phần đầu):** Thực hiện các nhánh dự đoán cuối cùng bao gồm phân loại 7 lớp PPE (`Person`, `Safety Helmet`, `Safety Clothing`, `Other Clothing`, `Head`, `Blurred Clothing`, `Blurred Head`), hồi quy tọa độ khung bao $(x, y, w, h)$ và điểm tin cậy phát hiện (*confidence score / IoU score*).
+
+Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiến trúc qua 4 thế hệ YOLO tiêu biểu được ứng dụng và khảo sát trong nghiên cứu này:
+
+| Phiên bản | Đặc trưng kiến trúc cốt lõi | Cơ chế phát hiện & Trích xuất đặc trưng | Ý nghĩa đối với bài toán giám sát PPE |
+| :--- | :--- | :--- | :--- |
+| **`YOLOv5`** | Sử dụng khối `C3` (*Cross Stage Partial Bottleneck* với 3 Conv), tích hợp `SPPF` (*Spatial Pyramid Pooling - Fast*). | Cơ chế *Anchor-Based* (dựa trên các khung neo tiền định sẵn); ghép chung đầu phân loại và định vị tọa độ. | Đóng vai trò đường cơ sở (*baseline*) ổn định, chi phí tính toán thấp (`mAP(0.5) = 0.6785` trên SFCHD); tuy nhiên gặp khó khăn với đối tượng nhỏ/mờ nhòe (`Blur Head: 0.1229` trên SFCHD; `Recall = 0.2756` trên VN CCTV) do sự phụ thuộc cứng nhắc vào kích thước khung neo cố định. |
+| **`YOLOv8`** | Thay thế khối `C3` bằng khối `C2f` (tăng số lượng đường truyền gradient chéo); loại bỏ hoàn toàn khung neo (*Anchor-Free*). | Đầu phát hiện tách rời (*Decoupled Head*) độc lập giữa bài toán phân lớp và định vị; cơ chế phân bổ mẫu động *Task-Aligned Assigner*. | Tăng tốc độ hội tụ và độ linh hoạt khi đối tượng PPE thay đổi kích thước liên tục; dẫn đầu trên VN CCTV (`mAP(0.5) = 0.3282`) và kết hợp rất mượt mà với mô-đun **SCALE**, giúp `YOLOv8 + SCALE` đạt hiệu năng cao nhất trên SFCHD (`mAP(0.5) = 0.6832`, `mAP(0.5:0.95) = 0.4315`) và dẫn đầu 2 lớp vùng đầu nhỏ trên VN CCTV (`Helmet: 0.1900`, `Head: 0.0815`). |
+| **`YOLOv11n`** | Cải tiến khối trích xuất `C3k2` (kết hợp các phép tích chập nhân nhỏ linh hoạt); tích hợp mô-đun `C2PSA` (`C2f` với *Pyramid Spatial Attention*). | Tối ưu hóa sâu đường truyền đặc trưng; loại bỏ các tích chập dư thừa để duy trì số lượng FLOPS tối thiểu. | Hiệu năng tính toán tối ưu (`6.5` GFLOPS); khi kết hợp **SCALE** đạt `Other Cl.: 0.5036` và `Blur Head: 0.1299` trên SFCHD, đồng thời cải thiện đều cả `mAP(0.5)` (`0.3082 → 0.3151`) và `mAP(0.5:0.95)` (`0.1497 → 0.1530`) trên VN CCTV. |
+| **`YOLOv12n`** | Chuyển dịch sang kiến trúc lấy cơ chế chú ý làm trung tâm (*Attention-Centric*); triển khai *Area Attention* (`A2C2f`) và khối `R-ELAN` (*Residual Efficient Layer Aggregation Network*). | Thay thế các lớp tích chập cục bộ bằng các khối cơ chế chú ý vùng nhằm khai thác mối liên hệ ngữ cảnh toàn cục nhưng kiểm soát độ phức tạp ở mức tuyến tính. | Nhẹ nhất (`6.3` GFLOPS); trên tập đủ lớn (**SFCHD**), `+ SCALE` giúp tăng cả 2 chỉ số `mAP` (`mAP(0.5:0.95)` từ `0.4231 → 0.4293`) và cải thiện rõ các lớp mờ (`Blur Cl.` dẫn đầu `0.2168`, `Blur Head` từ `0.1191 → 0.1295`); tuy nhiên trên tập nhỏ (**VN CCTV**) dễ bị giảm Recall khi giới hạn `in_channels = 8`. |
+
+### 4.2 Phương pháp đề xuất — Mô-đun SCALE
 
 - **Ý tưởng:** Tích hợp mô-đun **SCALE** ngay sau các lớp trích xuất đặc trưng đầu của backbone để tăng cường ảnh thiếu sáng theo cơ chế *end-to-end* (không cần hàm mất mát khôi phục ảnh riêng), gồm 2 nhánh song song trên ảnh đầu vào $I \in \mathbb{R}^{H \times W \times C}$:
   - **Nhánh Chú ý Không gian (SAP):** Dùng 3 bộ lọc đa tỉ lệ ($1\times 1$, $3\times 3$, $5\times 5$) nối theo kênh, qua 2 đơn vị Spatial Attention ($\text{SA}_{3\times 3}, \text{SA}_{5\times 5}$) để lọc nền nhiễu và tập trung vào người/PPE: $$F_k = \text{Conv}_k(I),\ k \in \{1, 3, 5\}, \qquad F_{Conv} = \text{Cat}[F_1, F_3, F_5] \qquad (1)$$ $$F_{SAk} = F_{Conv} \otimes \sigma(\text{Conv}_k(\text{Cat}[F_{Max}, F_{Avg}])) \qquad (2)$$ $$F'_{Conv} = \text{Conv}_3(\text{Cat}[F_{SA3}, F_{SA5}]), \qquad I_{SAP} = I \otimes F'_{Conv} \qquad (3)$$
   - **Nhánh Chú ý Kênh (CAP):** Qua khối phần dư (*Residual Block* gồm `Conv + BN + LeakyReLU`) và đơn vị Channel Attention (*AvgPool \+ 2 Linear \+ Sigmoid*) để khuếch đại các kênh đặc trưng quan trọng (màu sắc phản quang, biên cạnh): $$F_{Conv} = \text{Conv}_1(I), \quad F_{CBL} = \text{LR}(\text{BN}(\text{Conv}_1(I))), \quad F_{Res} = F_{Conv} + \text{LR}(\text{BN}(\text{Conv}_3(F_{CBL}))) \qquad (4)$$ $$F_{CA} = F_{Res} \otimes \sigma(\text{Lin}_2(\text{ReLU}(\text{Lin}_1(F'_{Avg})))) \qquad (5)$$ $$\tilde{F}_{Conv} = \text{Conv}_1(F_{CA}), \quad \tilde{F}_{CBL} = \text{LR}(\text{BN}(\text{Conv}_1(F_{CA}))), \quad \tilde{F}_{Res} = \tilde{F}_{Conv} + \text{LR}(\text{BN}(\text{Conv}_3(\tilde{F}_{CBL}))), \quad I_{CAP} = I \otimes \tilde{F}_{Res} \qquad (6)$$  
-  - **Hợp nhất đặc trưng:** Cộng từng phần tử hai nhánh trước khi đưa vào backbone phát hiện: $$F = I_{SAP} + I_{CAP} \qquad (7)$$ ![Hình 1: Cấu trúc mạng mô-đun SCALE](images/scale_architecture.jpg) *Hình 1: Cấu trúc mạng mô-đun SCALE (gồm nhánh Chú ý Không gian SAP và nhánh Chú ý Kênh CAP).*
+  - **Hợp nhất đặc trưng:** Cộng từng phần tử hai nhánh trước khi đưa vào backbone phát hiện: $$F = I_{SAP} + I_{CAP} \qquad (7)$$ ![Hình 2: Cấu trúc mạng mô-đun SCALE](images/scale_architecture.jpg) *Hình 2: Cấu trúc mạng mô-đun SCALE (gồm nhánh Chú ý Không gian SAP và nhánh Chú ý Kênh CAP).*
 
-### 4.2 Thiết lập thực nghiệm & Độ phức tạp tính toán
+### 4.3 Thiết lập thực nghiệm & Độ phức tạp tính toán
 
 - **Cấu hình huấn luyện chung:**
 
@@ -304,7 +345,7 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 
 *\*Giá trị ước tính dựa trên cấu hình kênh rút gọn (`in_channels = 8`) do giới hạn VRAM cục bộ.*
 
-### 4.3 Mô hình Baseline (`YOLOv5`, `YOLOv8`)
+### 4.4 Mô hình Baseline (`YOLOv5`, `YOLOv8`)
 
 | Mô hình | SFCHD (12.372 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` | VN CCTV (1.177 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` |
 | :---- | :---: | :---: |
@@ -321,7 +362,7 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 | ![YOLOv8 Results SFCHD](../runs/benchmark_runs/YOLOv8/results.png) | ![YOLOv8 Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv8/results.png) |
 | ![YOLOv8 CM SFCHD](../runs/benchmark_runs/YOLOv8/confusion_matrix_normalized.png) | ![YOLOv8 CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv8/confusion_matrix_normalized.png) |
 
-### 4.4 Mô hình `YOLOv8 + SCALE`
+### 4.5 Mô hình `YOLOv8 + SCALE`
 
 | Mô hình | SFCHD (12.372 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` | VN CCTV (1.177 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` |
 | :---- | :---: | :---: |
@@ -335,7 +376,7 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 | ![YOLOv8+SCALE Results SFCHD](../runs/benchmark_runs/YOLOv8_SCALE/results.png) | ![YOLOv8+SCALE Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv8_SCALE/results.png) |
 | ![YOLOv8+SCALE CM SFCHD](../runs/benchmark_runs/YOLOv8_SCALE/confusion_matrix_normalized.png) | ![YOLOv8+SCALE CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv8_SCALE/confusion_matrix_normalized.png) |
 
-### 4.5 Mô hình `YOLOv11n` & `YOLOv11n + SCALE`
+### 4.6 Mô hình `YOLOv11n` & `YOLOv11n + SCALE`
 
 | Mô hình | SFCHD (12.372 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` | VN CCTV (1.177 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` |
 | :---- | :---: | :---: |
@@ -352,7 +393,7 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 | ![YOLOv11n+SCALE Results SFCHD](../runs/benchmark_runs/YOLOv11n_SCALE/results.png) | ![YOLOv11n+SCALE Results VN CCTV](../runs/benchmark_vn_cctv/YOLOv11n_SCALE/results.png) |
 | ![YOLOv11n+SCALE CM SFCHD](../runs/benchmark_runs/YOLOv11n_SCALE/confusion_matrix_normalized.png) | ![YOLOv11n+SCALE CM VN CCTV](../runs/benchmark_vn_cctv/YOLOv11n_SCALE/confusion_matrix_normalized.png) |
 
-### 4.6 Mô hình `YOLOv12n` & `YOLOv12n + SCALE`
+### 4.7 Mô hình `YOLOv12n` & `YOLOv12n + SCALE`
 
 | Mô hình | SFCHD (12.372 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` | VN CCTV (1.177 ảnh) — `mAP(0.5)` / `mAP(0.5:0.95)` |
 | :---- | :---: | :---: |
@@ -409,15 +450,15 @@ Pipeline gồm **2 chặng** (`auto_label_person_first.py`, `auto_label_qwen3vl.
 
 - **Cảnh cực tối & nhiễu:** SCALE giúp nhận diện công nhân với độ tin cậy cao (`person 0.72`, `safety_clothes 0.64`) tại khu vực gần như mất chi tiết biên.
 
-  ![Hình 2: Cảnh cực tối & nhiễu](images/case_dark_noise.jpg) *Hình 2: Kết quả nhận diện trong điều kiện thiếu sáng và nhiễu (ảnh gốc bên trái vs kết quả \+ SCALE bên phải).*
+  ![Hình 3: Cảnh cực tối & nhiễu](images/case_dark_noise.jpg) *Hình 3: Kết quả nhận diện trong điều kiện thiếu sáng và nhiễu (ảnh gốc bên trái vs kết quả \+ SCALE bên phải).*
 
 - **Cảnh dư sáng / chói lóa:** Giữ được khả năng tách trang phục bảo hộ (`safety_clothes 0.82`) khỏi nền cháy sáng.
 
-  ![Hình 3: Cảnh dư sáng / chói lóa](images/case_bright_glare.jpg) *Hình 3: Kết quả nhận diện trong điều kiện dư sáng, chói lóa (ảnh gốc bên trái vs kết quả \+ SCALE bên phải).*
+  ![Hình 4: Cảnh dư sáng / chói lóa](images/case_bright_glare.jpg) *Hình 4: Kết quả nhận diện trong điều kiện dư sáng, chói lóa (ảnh gốc bên trái vs kết quả \+ SCALE bên phải).*
 
 - **Đối tượng nhỏ & che khuất:** `YOLOv12n + SCALE` bắt được các đối tượng ở xa với confidence `0.67–0.86`.
 
-  ![Hình 4: Đối tượng nhỏ & che khuất](images/case_small_occluded.jpg) *Hình 4: Kết quả nhận diện đối tượng nhỏ, ở xa và bị che khuất (ảnh gốc bên trái vs kết quả \+ SCALE bên phải).*
+  ![Hình 5: Đối tượng nhỏ & che khuất](images/case_small_occluded.jpg) *Hình 5: Kết quả nhận diện đối tượng nhỏ, ở xa và bị che khuất (ảnh gốc bên trái vs kết quả \+ SCALE bên phải).*
 
 ---
 
