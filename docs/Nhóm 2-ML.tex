@@ -1,0 +1,1233 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+  a4paper
+]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese]{babel}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{center}
+\textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\
+\textbf{TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}
+
+\section*{BÁO CÁO BÀI TẬP LỚN MÔN HỌC}
+
+\textbf{IT3190 -- Nhập môn Học máy và Khai phá dữ liệu}
+
+\subsection*{Đề tài: Phát hiện và Giám sát Việc sử dụng Trang bị Bảo hộ Cá nhân (PPE) tại Công trường Xây dựng}
+
+\emph{(Detection and Monitoring of Personal Protective Equipment (PPE) Usage at Construction Sites)}
+\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Giảng viên hướng dẫn:} Nguyễn Thị Kim Anh\\
+\item
+  \textbf{Nhóm sinh viên thực hiện (Nhóm 2):}
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}cll@{}}
+\toprule\noalign{}
+STT & Họ và tên & MSSV \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Hoàng Phúc Hưng & 202416216 \\
+2 & Phạm Ngọc Huy & 202416230 \\
+3 & Đỗ Tràng Minh Quân & 202416320 \\
+4 & Tạ Trung Kiên & 202416251 \\
+5 & Mai Huy Hoàng & 202400046 \\
+\end{longtable}
+}
+
+\emph{Hà Nội}
+
+\newpage
+
+\subsection{BẢNG PHÂN CÔNG CÔNG VIỆC}\label{bux1ea3ng-phuxe2n-cuxf4ng-cuxf4ng-viux1ec7c}
+
+{\small\renewcommand{\arraystretch}{1.15}\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6200}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+STT
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Họ và tên
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nội dung công việc
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Tỷ lệ đóng góp
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Hoàng Phúc Hưng & Huấn luyện \& đánh giá toàn bộ \textbf{7 mô hình trên tập SFCHD} (\texttt{YOLOv5}, \texttt{YOLOv8}, \texttt{YOLOv8\ +\ SCALE}, \texttt{YOLOv11n}, \texttt{YOLOv11n\ +\ SCALE}, \texttt{YOLOv12n}, \texttt{YOLOv12n\ +\ SCALE}); điều phối quy trình, gắn nhãn VN CCTV và tổng hợp báo cáo & 20\% \\
+2 & Phạm Ngọc Huy & Huấn luyện \& đánh giá \texttt{YOLOv8}, \texttt{YOLOv8\ +\ SCALE} trên tập \textbf{VN CCTV} (2 mô hình); thực hiện EDA và đối chiếu dữ liệu (SFCHD, VN CCTV) & 20\% \\
+3 & Đỗ Tràng Minh Quân & Tập trung tích hợp, tinh chỉnh mô-đun \textbf{SCALE} (cấu hình \texttt{in\_channels}, kiến trúc YAML); huấn luyện \& đánh giá \texttt{YOLOv5} trên tập \textbf{VN CCTV} (1 mô hình) & 20\% \\
+4 & Tạ Trung Kiên & Tiền xử lý \& làm sạch dữ liệu (SFCHD, VN CCTV --- Temporal Split 70/15/15, chuẩn hóa nhãn YOLO); huấn luyện \& đánh giá \texttt{YOLOv11n}, \texttt{YOLOv11n\ +\ SCALE} trên tập \textbf{VN CCTV} (2 mô hình) & 20\% \\
+5 & Mai Huy Hoàng & Huấn luyện \& đánh giá \texttt{YOLOv12n}, \texttt{YOLOv12n\ +\ SCALE} trên tập \textbf{VN CCTV} (2 mô hình); xây dựng Web Demo Streamlit (\texttt{app.py}), phân tích lỗi và hoàn thiện tài liệu & 20\% \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{QUY TRÌNH LÀM VIỆC TỔNG THỂ}\label{quy-truxecnh-luxe0m-viux1ec7c-tux1ed5ng-thux1ec3}
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 8mm,
+  box/.style={draw=blue!45!black, fill=blue!4, rounded corners=3pt, align=center, font=\small, inner sep=5pt, text width=5.6cm},
+  grp/.style={draw=gray!70, dashed, rounded corners=4pt, inner sep=8pt},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, draw=black!70}
+]
+  % Nhánh 1
+  \node[box, fill=teal!6, draw=teal!50!black] (sf1) {SFCHD gốc (12.372 ảnh, 7 lớp chuẩn)};
+  \node[grp, fit=(sf1), label={[font=\small\bfseries]above:Nhánh 1: Dữ liệu chuẩn SFCHD}] (b1) {};
+
+  % Nhánh 2
+  \node[box, right=14mm of sf1, text width=7.2cm] (v) {13 Video công trường VN (vid01--vid13)\\$\rightarrow$ Trích 2.060 ảnh thô $\rightarrow$ Lọc còn 1.260 ảnh};
+  \node[box, below=4mm of v, text width=7.2cm] (s1) {Stage 1: YOLO11x (960px + Tile 640px) tìm Person};
+  \node[box, below=4mm of s1, text width=7.2cm] (s2) {Stage 2: Qwen3-VL-4B (FP16) gắn nhãn PPE};
+  \node[box, below=4mm of s2, text width=7.2cm] (pp) {Hậu xử lý hình học (bỏ 83 ảnh trống) $\rightarrow$ 1.177 ảnh / 13.622 box};
+  \node[box, below=4mm of pp, text width=7.2cm] (rf) {Kiểm duyệt \& sửa nhãn thủ công (Roboflow)};
+  \node[grp, fit=(v)(s1)(s2)(pp)(rf), label={[font=\small\bfseries]above:Nhánh 2: Thu thập \& Gắn nhãn VN CCTV}] (b2) {};
+
+  \draw[arr] (v) -- (s1);
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (pp);
+  \draw[arr] (pp) -- (rf);
+
+  % Quy trình chung
+  \node[box, fill=orange!7, draw=orange!60!black, below=16mm of sf1 |- rf.south, xshift=3.8cm, text width=11.5cm] (eda) {EDA Thống nhất \& Đối chiếu 2 tập (\texttt{run\_eda\_both.py} $\rightarrow$ \texttt{eda/})};
+  \node[box, fill=orange!7, draw=orange!60!black, below=4mm of eda, text width=11.5cm] (prep) {Tiền xử lý \& Chia tập 70/15/15: SFCHD (8.660/1.856/1.856) | VN Temporal Split (823/177/177) + 512px};
+  \node[box, fill=orange!7, draw=orange!60!black, below=4mm of prep, text width=11.5cm] (tr) {Train 7 Model YOLO (Baseline vs +SCALE) --- Colab T4, 50 ep, 512px};
+  \node[box, fill=orange!7, draw=orange!60!black, below=4mm of tr, text width=11.5cm] (cmp) {Đánh giá Table 2 (mAP \& AP từng lớp) \& So sánh 2 miền};
+  \node[box, fill=orange!7, draw=orange!60!black, below=4mm of cmp, text width=11.5cm] (app) {Triển khai Demo cảnh báo PPE (Streamlit \texttt{app.py})};
+  \node[grp, fit=(eda)(prep)(tr)(cmp)(app), label={[font=\small\bfseries]above:Quy trình Chung}] (b3) {};
+
+  \draw[arr] (eda) -- (prep);
+  \draw[arr] (prep) -- (tr);
+  \draw[arr] (tr) -- (cmp);
+  \draw[arr] (cmp) -- (app);
+
+  \draw[arr] (sf1.south) -- ++(0,-6mm) -| ([xshift=-3.6cm]eda.north);
+  \draw[arr] (rf.south) -- ++(0,-5mm) -| ([xshift=2.8cm]eda.north);
+\end{tikzpicture}%
+}
+\end{center}
+
+~
+
+\newpage
+
+\subsection{MỤC LỤC}\label{mux1ee5c-lux1ee5c}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{I. Mở đầu và tổng quan bài toán}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    1.1 Xác định bài toán
+  \item
+    1.2 Ý nghĩa thực tiễn
+  \item
+    1.3 Mục tiêu hướng đến
+  \item
+    1.4 Phân tích phân bố nhãn
+  \item
+    1.5 Lựa chọn độ đo đánh giá
+  \end{itemize}
+\item
+  \textbf{II. Khám phá và mô tả dữ liệu (EDA)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    II.1 Thống kê mô tả \& Phân bố 7 lớp (SFCHD vs VN CCTV)
+  \item
+    II.2 Biểu đồ đối chiếu \& Tổng kết nhận xét
+  \end{itemize}
+\item
+  \textbf{III. Tiền xử lý và làm sạch dữ liệu}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    III.1 Tiền xử lý tập dữ liệu SFCHD (12.372 ảnh)
+  \item
+    III.2 Tiền xử lý tập dữ liệu VN CCTV (1.177 ảnh --- Dữ liệu nhóm)
+  \end{itemize}
+\item
+  \textbf{IV. Xây dựng và đánh giá các mô hình}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    4.1 Tổng quan kiến trúc YOLO và sự tiến hóa qua các phiên bản
+  \item
+    4.2 Phương pháp đề xuất --- Mô-đun SCALE
+  \item
+    4.3 Thiết lập thực nghiệm \& Độ phức tạp tính toán
+  \item
+    4.4 Mô hình Baseline (\texttt{YOLOv5}, \texttt{YOLOv8})
+  \item
+    4.5 Mô hình \texttt{YOLOv8\ +\ SCALE}
+  \item
+    4.6 Mô hình \texttt{YOLOv11n} \& \texttt{YOLOv11n\ +\ SCALE}
+  \item
+    4.7 Mô hình \texttt{YOLOv12n} \& \texttt{YOLOv12n\ +\ SCALE}
+  \end{itemize}
+\item
+  \textbf{V. So sánh kết quả các mô hình học máy trên bộ dữ liệu kiểm tra}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    5.1 Tổng hợp các chỉ số đánh giá trên tập kiểm tra
+  \item
+    5.2 Phân tích và so sánh hiệu năng mô hình
+  \item
+    5.3 Nghiên cứu tình huống \& Phát hiện quan trọng
+  \end{itemize}
+\item
+  \textbf{VI. Kết luận}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    6.1 Những khám phá mới từ quá trình huấn luyện mô hình
+  \item
+    6.2 Những khó khăn trong quá trình huấn luyện và cách vượt qua
+  \item
+    6.3 Hạn chế của nghiên cứu
+  \item
+    6.4 Kết luận chung \& Hướng phát triển
+  \end{itemize}
+\item
+  \textbf{TÀI LIỆU THAM KHẢO}
+\end{itemize}
+
+\newpage
+
+\subsection{I. Mở đầu và tổng quan bài toán}\label{i.-mux1edf-ux111ux1ea7u-vuxe0-tux1ed5ng-quan-buxe0i-touxe1n}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Nguồn dữ liệu (2 tập dữ liệu đối chứng):}
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    \textbf{SFCHD} (\emph{Safety Clothing and Helmet Detection}): \textbf{12.372 ảnh} camera công trường (tập chuẩn quốc tế quy mô lớn, công bố kèm nghiên cứu {[}1{]}).\\
+  \item
+    \textbf{VN CCTV} (\emph{Tự thu thập \& gắn nhãn}): \textbf{1.177 ảnh} (13.622 box) trích từ 13 video camera giám sát công trường tại Việt Nam, dùng để kiểm chứng khả năng tổng quát hóa ở bối cảnh thực tế trong nước.\\
+  \end{enumerate}
+\item
+  \textbf{Mục tiêu đối chiếu:} So sánh hiệu năng giữa \textbf{mô hình gốc (Baseline)} và \textbf{mô hình tích hợp \texttt{+\ SCALE}} đồng thời trên \textbf{cả 2 tập dữ liệu} (\texttt{SFCHD} và \texttt{VN\ CCTV}).\\
+\item
+  \textbf{Ứng dụng triển khai (Demo):} Giao diện Web \textbf{Streamlit} (\texttt{Source\ code/app.py}, khởi chạy qua \texttt{run\_demo.bat}), hỗ trợ nhận diện PPE trên ảnh/video bằng cả 7 mô hình và cảnh báo trạng thái tuân thủ bảo hộ.
+\end{itemize}
+
+\subsubsection{1.1 Xác định bài toán}\label{xuxe1c-ux111ux1ecbnh-buxe0i-touxe1n}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bài toán:} Phát hiện đối tượng (Object Detection) theo thời gian thực các trang bị bảo hộ cá nhân (PPE) tại công trường xây dựng và nhà máy công nghiệp.\\
+\item
+  \textbf{3 rào cản kỹ thuật chính ngoài thực tế (\emph{in-the-wild}):}
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    \textbf{Chiếu sáng khắc nghiệt:} Thiếu sáng (ca đêm, hầm ngầm) và dư sáng/chói lóa (đèn pha, nắng gắt) làm mờ kết cấu và màu sắc đồ bảo hộ.\\
+  \item
+    \textbf{Nền ảnh lộn xộn:} Máy móc, giàn giáo, vật liệu dễ gây nhận diện sai (\emph{false positive}).\\
+  \item
+    \textbf{Đối tượng nhỏ đa tỉ lệ:} Camera đặt trên cao khiến mũ/đầu/trang phục chỉ chiếm vài pixel.
+  \end{enumerate}
+\end{itemize}
+
+\subsubsection{1.2 Ý nghĩa thực tiễn}\label{uxfd-nghux129a-thux1ef1c-tiux1ec5n}
+
+\begin{itemize}
+\tightlist
+\item
+  Thay thế giám sát thủ công tốn nhân lực và dễ bỏ sót, giúp cảnh báo vi phạm PPE liên tục 24/7.\\
+\item
+  Giảm tai nạn lao động và nâng cao hiệu quả quản lý an toàn tại công trường/nhà máy.
+\end{itemize}
+
+\subsubsection{1.3 Mục tiêu hướng đến}\label{mux1ee5c-tiuxeau-hux1b0ux1edbng-ux111ux1ebfn}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Mục tiêu cụ thể:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Tích hợp mô-đun \textbf{SCALE} (\emph{Spatial and Channel Attention-based Low-light Enhancement}) dạng cắm-và-chạy (\emph{plug-and-play}) vào các thế hệ YOLO (\texttt{v5}, \texttt{v8}, \texttt{v11n}, \texttt{v12n}).\\
+  \item
+    Đánh giá định lượng (\texttt{mAP}) và định tính (thiếu sáng, chói lóa, vật thể mờ/nhỏ) giữa bản gốc và bản \texttt{+\ SCALE} trên cả 2 tập dữ liệu \texttt{SFCHD} và \texttt{VN\ CCTV}.\\
+  \item
+    Triển khai hoàn chỉnh ứng dụng Web Demo nhận diện \& cảnh báo PPE trên \textbf{Streamlit} (\texttt{Source\ code/app.py}).\\
+  \end{itemize}
+\item
+  \textbf{Phạm vi bài toán:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Đầu vào:} Ảnh/luồng video từ camera giám sát công trường.\\
+  \item
+    \textbf{Đầu ra:} Tọa độ bounding box và nhãn thuộc \textbf{7 phân lớp}: \texttt{Person} (Người), \texttt{Safety\ Helmet} (Mũ BH), \texttt{Safety\ Clothing} (Áo BH), \texttt{Other\ Clothing} (Áo khác), \texttt{Head} (Đầu), \texttt{Blurred\ Clothing} (Áo mờ), \texttt{Blurred\ Head} (Đầu mờ).
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{1.4 Phân tích phân bố nhãn}\label{phuxe2n-tuxedch-phuxe2n-bux1ed1-nhuxe3n}
+
+Tổng hợp số lượng bounding box và tỉ lệ (\%) của \textbf{7 phân lớp} trên cả 2 tập dữ liệu:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Class & SFCHD (50.552 box) & VN CCTV (13.622 box) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{person} & 17.009 (33,65\%) & 5.251 (38,55\%)~ \\
+\texttt{safety\_clothes} & 14.812 (29,30\%) & 1.902 (13,96\%) \\
+\texttt{helmet} & 14.297 (28,28\%) & 2.687 (19,73\%) \\
+\texttt{self\_clothes} & 779 (1,54\%) & 2.694 (19,78\%) \\
+\texttt{head} & 1.199 (2,37\%) & 630 (4,62\%) \\
+\texttt{blur\_clothes} & 1.323 (2,62\%) & 239 (1,75\%) \\
+\texttt{blur\_head} & 1.133 (2,24\%) & 219 (1,61\%) \\
+\end{longtable}
+}
+
+Mất cân bằng lớp: Nhóm phổ biến (person, helmet, safety\_clothes) chiếm \textgreater91\% trên SFCHD và \textgreater72\% trên VN CCTV; nhóm hiếm/mờ (head, blur\_head, blur\_clothes) chỉ chiếm \textasciitilde7--8\% ở cả 2 tập.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Khác biệt giữa 2 miền:} \texttt{self\_clothes} chỉ chiếm \textbf{1,54\%} ở SFCHD nhưng đạt \textbf{19,78\%} ở VN CCTV, phản ánh thực tế công nhân mặc thường phục nhiều hơn trong dữ liệu tự thu thập \emph{(chi tiết phân tích xem Phần II)}.
+\end{itemize}
+
+\subsubsection{1.5 Lựa chọn độ đo đánh giá}\label{lux1ef1a-chux1ecdn-ux111ux1ed9-ux111o-ux111uxe1nh-giuxe1}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\(\text{IoU}\) (\emph{Intersection over Union}):} Tỉ lệ giao trên hợp giữa bounding box dự đoán (\({B}_{p}\)) và nhãn thực (\({B}_{gt}\)), dùng làm ngưỡng xác định \(TP/FP\): \[\text{IoU} = \frac{\text{Area}(B_p \cap B_{gt})}{\text{Area}(B_p \cup B_{gt})}\]\\
+\item
+  \textbf{Precision (\(P\)):} Tỉ lệ dự đoán đúng trên tổng số dự đoán dương: \[P=\frac{TP}{TP+FP}\]\\
+\item
+  \textbf{Recall (\(R\)):} Tỉ lệ phát hiện đúng trên tổng số đối tượng thực tế: \[R=\frac{TP}{TP+FN}\]\\
+\item
+  \textbf{\(\text{mAP}(0.5)\):} Trung bình \(AP\) trên \(N\) phân lớp tại ngưỡng \(\text{IoU} = 0.50\): \[\text{mAP} = \frac{1}{N} \sum_{i=1}^{N} AP_i, \quad AP = \int_0^1 p(r)\,dr\]
+\item
+  \textbf{\(\text{mAP}(0.5:0.95)\) \& \(\text{AP}_{0.5:0.95}\) từng lớp:} Trung bình \(\text{mAP}\) trên 10 ngưỡng \(\text{IoU}\) từ \(0.50\) đến \(0.95\) (bước nhảy \(0.05\)), đánh giá chặt chẽ độ chính xác định vị; đồng thời báo cáo \(\text{AP}_{0.5:0.95}\) riêng cho từng lớp để theo dõi các lớp hiếm/nhỏ (\texttt{blur\_head}, \texttt{blur\_clothes}, \texttt{head}): \[\text{mAP}_{0.5:0.95} = \frac{1}{10} \sum_{k=0}^{9} \text{mAP}_{0.5 + 0.05k}\]
+\item
+  \textbf{Lý do lựa chọn:} Bài toán phát hiện đối tượng cần đồng thời phân loại và định vị trên nền ảnh rộng nên không dùng Accuracy; thay vào đó, \(P\) và \(R\) cân bằng giữa giảm báo động giả và tránh bỏ sót vi phạm an toàn, \(\text{mAP}(0.5)\) và \(\text{mAP}(0.5:0.95)\) chuẩn hóa so sánh theo YOLO/COCO và kiểm tra chặt độ định vị vật thể nhỏ, còn \(\text{AP}_{0.5:0.95}\) từng lớp tránh bị lớp phổ biến che lấp hiệu năng của các lớp hiếm/mờ.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{II. Khám phá và mô tả dữ liệu (EDA)}\label{ii.-khuxe1m-phuxe1-vuxe0-muxf4-tux1ea3-dux1eef-liux1ec7u-eda}
+
+Quá trình EDA được thực hiện thống nhất trên cùng bộ chỉ tiêu (toàn vẹn dữ liệu, phân bố 7 lớp, kích thước đối tượng, độ sáng, mật độ box và tương quan) cho cả 2 tập dữ liệu \textbf{SFCHD} và \textbf{VN CCTV}, làm căn cứ cho các quyết định tiền xử lý ở Phần III và thiết kế mô-đun \textbf{SCALE} ở Phần IV.
+
+\subsubsection{II.1 Thống kê mô tả \& Phân bố 7 lớp (SFCHD vs VN CCTV)}\label{ii.1-thux1ed1ng-kuxea-muxf4-tux1ea3-phuxe2n-bux1ed1-7-lux1edbp-sfchd-vs-vn-cctv}
+
+\emph{(Lưu ý: Với \textbf{VN CCTV}, EDA được thực hiện sau bước trích khung hình, gắn nhãn tự động 2 giai đoạn, hậu xử lý và kiểm duyệt trên Roboflow để có tập nhãn hoàn chỉnh).}
+
+{\small\renewcommand{\arraystretch}{1.15}\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2500}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3600}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Chỉ tiêu
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh --- Dữ liệu nhóm)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Tổng ảnh (\texttt{Train} / \texttt{Val} / \texttt{Test})} & \textbf{12.372} (\texttt{8.660} / \texttt{1.856} / \texttt{1.856}) & \textbf{1.177} (\texttt{823} / \texttt{177} / \texttt{177} --- từ 13 video \texttt{vid01–vid13}) \\
+\textbf{Tổng Box (\texttt{TB} / \texttt{Median} mỗi ảnh)} & \textbf{50.552} (\texttt{4,09} / \texttt{3,0}) & \textbf{13.622} (\texttt{11,57} / \texttt{9,0} --- đông gấp \textasciitilde2,8 lần) \\
+\textbf{Toàn vẹn ảnh \& nhãn} & \textbf{0 lỗi} & \textbf{0 lỗi} \\
+\textbf{Độ phân giải} & 2 loại (\texttt{1280×704}: 11.348; \texttt{1920×1080}: 1.024) & 8 loại (chủ yếu \texttt{1280×720}, \texttt{1920×888}, \texttt{1920×1080}) \\
+\textbf{Độ sáng TB (0--255)} & \textbf{119,3} (\texttt{\textless{}90}: 3,66\%; \texttt{\textgreater{}195}: 0,58\%) & \textbf{115,8} (\texttt{\textless{}90}: 14,70\%; \texttt{\textgreater{}195}: 0,59\%) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Phân bố 7 lớp \& Tỉ lệ đối tượng nhỏ (\texttt{Small\ \textless{}\ 32²\ px}):}
+\end{itemize}
+
+{\small\renewcommand{\arraystretch}{1.15}\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1800}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4100}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4100}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Class
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh) --- Tổng / Tỉ lệ / Small
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh) --- Tổng / Tỉ lệ / Small
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{person} & 17.009 (33,65\%) --- Small: 3,2\% & 5.251 (38,55\%) --- Small: 10,2\% \\
+\texttt{safety\_clothes} & 14.812 (29,30\%) --- Small: 17,8\% & 1.902 (13,96\%) --- Small: 11,9\% \\
+\texttt{helmet} & 14.297 (28,28\%) --- Small: 56,9\% & 2.687 (19,73\%) --- Small: 41,7\% \\
+\texttt{self\_clothes} & 779 (1,54\%) --- Small: 9,1\% & 2.694 (19,78\%) --- Small: 20,8\% \\
+\texttt{head} & 1.199 (2,37\%) --- Small: 79,8\% & 630 (4,62\%) --- Small: 24,8\% \\
+\texttt{blur\_clothes} & 1.323 (2,62\%) --- Small: 56,7\% & 239 (1,75\%) --- Small: 52,3\% \\
+\texttt{blur\_head} & 1.133 (2,24\%) --- Small: 95,7\% & 219 (1,61\%) --- Small: 55,7\% \\
+\end{longtable}
+}
+
+\subsubsection{II.2 Biểu đồ đối chiếu \& Tổng kết nhận xét}\label{ii.2-biux1ec3u-ux111ux1ed3-ux111ux1ed1i-chiux1ebfu-tux1ed5ng-kux1ebft-nhux1eadn-xuxe9t}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\pandocbounded{\includegraphics[keepaspectratio,alt={Phân bố 7 class SFCHD}]{../eda/sfchd/01_class_distribution.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={Phân bố 7 class VN CCTV}]{../eda/vn_cctv/01_class_distribution.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={Kích thước bbox SFCHD}]{../eda/sfchd/02_bbox_size_distribution.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={Kích thước bbox VN CCTV}]{../eda/vn_cctv/02_bbox_size_distribution.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={Mật độ box trên ảnh SFCHD}]{../eda/sfchd/03_boxes_per_image.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={Mật độ box trên ảnh VN CCTV}]{../eda/vn_cctv/03_boxes_per_image.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={Phân bố độ sáng SFCHD}]{../eda/sfchd/04_brightness_distribution.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={Phân bố độ sáng VN CCTV}]{../eda/vn_cctv/04_brightness_distribution.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={Bản đồ nhiệt vị trí tâm SFCHD}]{../eda/sfchd/05_spatial_heatmap.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={Bản đồ nhiệt vị trí tâm VN CCTV}]{../eda/vn_cctv/05_spatial_heatmap.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={Ma trận đồng xuất hiện SFCHD}]{../eda/sfchd/06_cooccurrence_matrix.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={Ma trận đồng xuất hiện VN CCTV}]{../eda/vn_cctv/06_cooccurrence_matrix.png}} \\
+\end{longtable}
+}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Phân bố ảnh theo Video VN CCTV}]{../eda/vn_cctv/07_video_distribution.png}} \pandocbounded{\includegraphics[keepaspectratio,alt={So sánh trực tiếp SFCHD và VN CCTV}]{../eda/comparison_sfchd_vs_vn_cctv.png}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Tổng kết nhận xét từ EDA:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Đối tượng nhỏ chiếm tỉ lệ cao} ở cả 2 tập (\texttt{helmet} 41,7--56,9\%, \texttt{blur\_head} 55,7--95,7\%) → giữ \texttt{imgsz\ =\ 512} và dùng nhánh \emph{Spatial Attention} của \textbf{SCALE}.\\
+  \item
+    \textbf{Mất cân bằng \& lệch miền (\emph{domain shift}):} \texttt{self\_clothes} tăng từ \textbf{1,54\%} (SFCHD) lên \textbf{19,78\%} (VN CCTV); 2 lớp mờ chỉ chiếm \textasciitilde1,6--2,6\% → đánh giá \(\text{AP}_{0.5:0.95}\) từng lớp bên cạnh mAP tổng.\\
+  \item
+    \textbf{Mật độ đông, thiếu sáng \& lệch video ở VN CCTV:} Trung bình \texttt{11,57} box/ảnh, \texttt{14,70\%} ảnh \texttt{\textless{}90} (cao gấp \textasciitilde4 lần SFCHD \texttt{3,66\%}), \texttt{vid11} chiếm 299 ảnh (\texttt{vid09–vid10} chỉ 12--14 ảnh) → dùng \textbf{Temporal Split} 70/15/15 từng video chống rò rỉ dữ liệu.
+  \end{itemize}
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{III. Tiền xử lý và làm sạch dữ liệu}\label{iii.-tiux1ec1n-xux1eed-luxfd-vuxe0-luxe0m-sux1ea1ch-dux1eef-liux1ec7u}
+
+Dựa trên các phát hiện từ Phần II, dữ liệu ở cả 2 tập được chuẩn hóa về cùng định dạng YOLO 7 lớp và kích thước đầu vào \texttt{512×512}, nhưng áp dụng chiến lược chia tập và làm sạch phù hợp với đặc thù từng nguồn dữ liệu (\textbf{SFCHD} gộp \texttt{train.json} + \texttt{val.json} chia 70/15/15 với \texttt{seed=42}; \textbf{VN CCTV} trải qua chặng tạo nhãn 2 giai đoạn trước EDA và \emph{Temporal Split} chống rò rỉ khung hình).
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=4mm and 12mm,
+  eda/.style={draw=teal!50!black, fill=teal!6, rounded corners=3pt, align=center, font=\small, inner sep=5pt, text width=6.4cm},
+  prep/.style={draw=blue!50!black, fill=blue!5, rounded corners=3pt, align=center, font=\small, inner sep=5pt, text width=7.6cm},
+  grp/.style={draw=gray!70, dashed, rounded corners=4pt, inner sep=8pt},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, draw=black!70}
+]
+  \node[eda] (e1) {Đa độ phân giải (8 loại) + nhiều box nhỏ ($<$32px)};
+  \node[eda, below=of e1] (e2) {Khung hình liên tiếp từ 13 video VN CCTV};
+  \node[eda, below=of e2] (e3) {Mất cân bằng lớp hiếm (1,6--2,6\%) + phân bố rộng ngang};
+  \node[grp, fit=(e1)(e2)(e3), label={[font=\small\bfseries]above:Phát hiện từ EDA (Phần II)}] (g1) {};
+
+  \node[prep, right=of e1] (p1) {Chuẩn hóa tọa độ YOLO [0,1] + Resize 512$\times$512};
+  \node[prep, right=of e2] (p2) {VN: Temporal Split 70/15/15 từng video | SFCHD: Split 70/15/15 (seed=42)};
+  \node[prep, right=of e3] (p3) {Giữ phân bố tự nhiên + Augmentation Ultralytics + Đánh giá AP từng lớp};
+  \node[grp, fit=(p1)(p2)(p3), label={[font=\small\bfseries]above:Quyết định Tiền xử lý \& Chuẩn hóa (Phần III)}] (g2) {};
+
+  \draw[arr] (e1) -- (p1);
+  \draw[arr] (e2) -- (p2);
+  \draw[arr] (e3) -- (p3);
+\end{tikzpicture}%
+}
+\end{center}
+
+~
+
+\subsubsection{III.1 Tiền xử lý tập dữ liệu SFCHD (12.372 ảnh)}\label{iii.1-tiux1ec1n-xux1eed-luxfd-tux1eadp-dux1eef-liux1ec7u-sfchd-12.372-ux1ea3nh}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Chia tập \& Kiểm tra toàn vẹn (\texttt{splitdataset.py}):} Gộp danh sách từ \texttt{train.json} và \texttt{val.json}, kiểm tra tồn tại song song file ảnh và file nhãn YOLO rồi chia ngẫu nhiên cố định (\texttt{seed=42}) để tạo \texttt{train.txt} (\textbf{8.660 ảnh}, 70\%), \texttt{val.txt} (\textbf{1.856 ảnh}, 15\%) và \texttt{test.txt} (\textbf{1.856 ảnh}, 15\%, khai báo trong \texttt{data.yaml}), giữ nguyên tỉ lệ phân bố 7 lớp \textasciitilde70/15/15 với \textbf{0 lỗi} toàn vẹn.\\
+\item
+  \textbf{Chuẩn hóa đầu vào \& Xử lý mất cân bằng (\texttt{train\_scale.py}):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Nhãn \& Kích thước:} Tọa độ YOLO chuẩn hóa \texttt{{[}0,\ 1{]}} theo 7 lớp chuẩn (\texttt{data.yaml}); ảnh đầu vào resize \texttt{512×512} (thay cho \texttt{640} để giảm tải VRAM cho SCALE nhưng vẫn giữ chi tiết đối tượng nhỏ).\\
+  \item
+    \textbf{Augmentation \& Mất cân bằng:} Dùng pipeline augmentation chuẩn của Ultralytics khi huấn luyện; giữ nguyên phân bố tự nhiên (không oversample) và theo dõi \(\text{AP}_{0.5:0.95}\) riêng cho các lớp hiếm (\texttt{self\_clothes}, \texttt{blur\_head}, \texttt{head}, \texttt{blur\_clothes}).
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{III.2 Tiền xử lý tập dữ liệu VN CCTV (1.177 ảnh --- Dữ liệu nhóm)}\label{iii.2-tiux1ec1n-xux1eed-luxfd-tux1eadp-dux1eef-liux1ec7u-vn-cctv-1.177-ux1ea3nh-dux1eef-liux1ec7u-nhuxf3m}
+
+Pipeline gồm \textbf{2 chặng} (\nolinkurl{auto_label_person_first.py}, \nolinkurl{auto_label_qwen3vl.py}, \nolinkurl{prepare_vn_dataset_and_eda.py}):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Chặng 1 --- Chuẩn bị \& gắn nhãn (trước EDA):}
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    \textbf{Trích khung hình:} 13 video → 2.060 ảnh thô → lọc ảnh mờ/trùng/không có người còn 1.260 ảnh.\\
+  \item
+    \textbf{Gắn nhãn tự động 2 giai đoạn:} \texttt{YOLO11x} (COCO, ảnh đầy đủ \texttt{960px} + tile \texttt{3×3} \texttt{640px}) tìm \texttt{person} → \texttt{Qwen3-VL-4B} phân loại PPE trên từng crop thành 7 lớp chuẩn.\\
+  \item
+    \textbf{Hậu xử lý hình học:} tối đa 1 đầu + 1 áo/người; bỏ box có \texttt{w,\ h}\ \(\le 0\); loại 83 ảnh trống → còn \textbf{1.177 ảnh}.\\
+  \item
+    \textbf{Kiểm duyệt thủ công (Roboflow):} Nhóm rà soát trực quan, chỉnh sửa box lệch hoặc bổ sung nhãn sót trên Roboflow để đảm bảo chất lượng ground truth.\\
+  \end{enumerate}
+\item
+  \textbf{Chặng 2 --- Tiền xử lý huấn luyện (dựa trên kết quả EDA):}
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    \textbf{Kiểm tra toàn vẹn:} đảm bảo đủ file nhãn YOLO (không thiếu/rỗng) và đóng gói \texttt{data.zip} (457 MB, qua \texttt{testzip()}).\\
+  \item
+    \textbf{Chia tập:} \emph{Temporal Split} 70/15/15 theo từng video (70\% khung đầu → Train, 15\% giữa → Val, 15\% cuối → Test): \textbf{823 Train / 177 Val / 177 Test} (10.677 / 1.338 / 1.607 box), chống rò rỉ dữ liệu giữa các khung liên tiếp.\\
+  \item
+    \textbf{Đầu vào \& mất cân bằng:} chuẩn hóa tọa độ YOLO \texttt{{[}0,\ 1{]}}, resize \texttt{512×512} và dùng augmentation chuẩn của Ultralytics khi train; giữ nguyên phân bố tự nhiên (không oversample) và theo dõi AP riêng cho lớp hiếm (\texttt{blur\_head}, \texttt{blur\_clothes}, \texttt{head}).
+  \end{enumerate}
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{IV. Xây dựng và đánh giá các mô hình}\label{iv.-xuxe2y-dux1ef1ng-vuxe0-ux111uxe1nh-giuxe1-cuxe1c-muxf4-huxecnh}
+
+\subsubsection{4.1 Tổng quan kiến trúc YOLO và sự tiến hóa qua các phiên bản}\label{tux1ed5ng-quan-kiux1ebfn-truxfac-yolo-vuxe0-sux1ef1-tiux1ebfn-huxf3a-qua-cuxe1c-phiuxean-bux1ea3n}
+
+Họ mô hình \textbf{YOLO} (\emph{You Only Look Once}) định hình lại lĩnh vực phát hiện đối tượng thời gian thực thông qua cơ chế phát hiện một giai đoạn (\emph{One-Stage Detector}). Khác với các phương pháp hai giai đoạn truyền thống (như Faster R-CNN) vốn tạo ra các vùng đề xuất (\emph{Region Proposals}) trước khi phân loại, YOLO chuyển đổi bài toán phát hiện đối tượng thành một bài toán hồi quy đơn nhất: ảnh đầu vào được chia thành lưới ô (\(S \times S\)), và mô hình dự đoán đồng thời tọa độ khung bao (\emph{bounding box}) cùng phân phối xác suất phân lớp cho toàn bộ các đối tượng trong duy nhất một lần truyền thẳng (\emph{single forward pass}). Cơ chế này mang lại tốc độ suy luận vượt bậc, đáp ứng yêu cầu cảnh báo an toàn thời gian thực 24/7 tại các công trường xây dựng.
+
+Trong bài toán giám sát PPE, kiến trúc tổng quát của YOLO bao gồm \textbf{3 thành phần cốt lõi}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Backbone (Mạng xương sống):} Đảm nhiệm việc trích xuất các đặc trưng phân cấp từ ảnh thô. Các tầng nông trích xuất thông tin hình học, đường biên mũ bảo hộ và màu sắc áo phản quang; trong khi các tầng sâu trích xuất đặc trưng ngữ nghĩa mức cao về tư thế và sự hiện diện của công nhân. Đây chính là vị trí lý tưởng để cấy ghép mô-đun \textbf{SCALE} (ngay sau các khối tích chập cấp thấp) nhằm thanh lọc nhiễu ảnh và khôi phục tín hiệu thiếu sáng trước khi lan truyền sâu hơn.
+\item
+  \textbf{Neck (Phần cổ):} Cấu trúc dạng Kim tự tháp Đặc trưng (\emph{FPN/PANet}), thực hiện nhiệm vụ tổng hợp và hợp nhất đặc trưng đa tỉ lệ (\emph{multi-scale feature fusion}) theo cả hai chiều từ trên xuống và từ dưới lên. Khối này giữ vai trò sống còn trong việc phát hiện mũ bảo hộ hoặc các đầu người bị che khuất ở tỷ lệ điểm ảnh cực nhỏ khi camera an ninh được bố trí từ các góc bao quát trên cao.
+\item
+  \textbf{Head (Phần đầu):} Thực hiện các nhánh dự đoán cuối cùng bao gồm phân loại 7 lớp PPE (\texttt{Person}, \texttt{Safety\ Helmet}, \texttt{Safety\ Clothing}, \texttt{Other\ Clothing}, \texttt{Head}, \texttt{Blurred\ Clothing}, \texttt{Blurred\ Head}), hồi quy tọa độ khung bao \((x, y, w, h)\) và điểm tin cậy phát hiện (\emph{confidence score / IoU score}).
+\end{itemize}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={Hình 1: Kiến trúc tổng quát mạng YOLO}]{images/yolo_architecture.jpg}} \emph{Hình 1: Kiến trúc tổng quát của họ mô hình YOLO (Backbone, Neck/FPN, Head và hàm mất mát).}
+
+Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiến trúc qua 4 thế hệ YOLO tiêu biểu được ứng dụng và khảo sát trong nghiên cứu này:
+
+{\small\renewcommand{\arraystretch}{1.15}\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2300}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Phiên bản
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Đặc trưng kiến trúc cốt lõi
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cơ chế phát hiện \& Trích xuất đặc trưng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ý nghĩa đối với bài toán giám sát PPE
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{\texttt{YOLOv5}} & Sử dụng khối \texttt{C3} (\emph{Cross Stage Partial Bottleneck} với 3 Conv), tích hợp \texttt{SPPF} (\emph{Spatial Pyramid Pooling - Fast}). & Cơ chế \emph{Anchor-Based} (dựa trên các khung neo tiền định sẵn); ghép chung đầu phân loại và định vị tọa độ. & Đóng vai trò đường cơ sở (\emph{baseline}) ổn định, chi phí tính toán thấp (\texttt{mAP(0.5)\ =\ 0.6785} trên SFCHD); tuy nhiên gặp khó khăn với đối tượng nhỏ/mờ nhòe (\texttt{Blur\ Head:\ 0.1229} trên SFCHD; \texttt{Recall\ =\ 0.2756} trên VN CCTV) do sự phụ thuộc cứng nhắc vào kích thước khung neo cố định. \\
+\textbf{\texttt{YOLOv8}} & Thay thế khối \texttt{C3} bằng khối \texttt{C2f} (tăng số lượng đường truyền gradient chéo); loại bỏ hoàn toàn khung neo (\emph{Anchor-Free}). & Đầu phát hiện tách rời (\emph{Decoupled Head}) độc lập giữa bài toán phân lớp và định vị; cơ chế phân bổ mẫu động \emph{Task-Aligned Assigner}. & Tăng tốc độ hội tụ và độ linh hoạt khi đối tượng PPE thay đổi kích thước liên tục; dẫn đầu trên VN CCTV (\texttt{mAP(0.5)\ =\ 0.3282}) và kết hợp rất mượt mà với mô-đun \textbf{SCALE}, giúp \texttt{YOLOv8\ +\ SCALE} đạt hiệu năng cao nhất trên SFCHD (\texttt{mAP(0.5)\ =\ 0.6832}, \texttt{mAP(0.5:0.95)\ =\ 0.4315}) và dẫn đầu 2 lớp vùng đầu nhỏ trên VN CCTV (\texttt{Helmet:\ 0.1900}, \texttt{Head:\ 0.0815}). \\
+\textbf{\texttt{YOLOv11n}} & Cải tiến khối trích xuất \texttt{C3k2} (kết hợp các phép tích chập nhân nhỏ linh hoạt); tích hợp mô-đun \texttt{C2PSA} (\texttt{C2f} với \emph{Pyramid Spatial Attention}). & Tối ưu hóa sâu đường truyền đặc trưng; loại bỏ các tích chập dư thừa để duy trì số lượng FLOPS tối thiểu. & Hiệu năng tính toán tối ưu (\texttt{6.5} GFLOPS); khi kết hợp \textbf{SCALE} đạt \texttt{Other\ Cl.:\ 0.5036} và \texttt{Blur\ Head:\ 0.1299} trên SFCHD, đồng thời cải thiện đều cả \texttt{mAP(0.5)} (\texttt{0.3082\ →\ 0.3151}) và \texttt{mAP(0.5:0.95)} (\texttt{0.1497\ →\ 0.1530}) trên VN CCTV. \\
+\textbf{\texttt{YOLOv12n}} & Chuyển dịch sang kiến trúc lấy cơ chế chú ý làm trung tâm (\emph{Attention-Centric}); triển khai \emph{Area Attention} (\texttt{A2C2f}) và khối \texttt{R-ELAN} (\emph{Residual Efficient Layer Aggregation Network}). & Thay thế các lớp tích chập cục bộ bằng các khối cơ chế chú ý vùng nhằm khai thác mối liên hệ ngữ cảnh toàn cục nhưng kiểm soát độ phức tạp ở mức tuyến tính. & Nhẹ nhất (\texttt{6.3} GFLOPS); trên tập đủ lớn (\textbf{SFCHD}), \texttt{+\ SCALE} giúp tăng cả 2 chỉ số \texttt{mAP} (\texttt{mAP(0.5:0.95)} từ \texttt{0.4231\ →\ 0.4293}) và cải thiện rõ các lớp mờ (\texttt{Blur\ Cl.} dẫn đầu \texttt{0.2168}, \texttt{Blur\ Head} từ \texttt{0.1191\ →\ 0.1295}); tuy nhiên trên tập nhỏ (\textbf{VN CCTV}) dễ bị giảm Recall khi giới hạn \texttt{in\_channels\ =\ 8}. \\
+\end{longtable}
+}
+
+\subsubsection{4.2 Phương pháp đề xuất --- Mô-đun SCALE}\label{phux1b0ux1a1ng-phuxe1p-ux111ux1ec1-xuux1ea5t-muxf4-ux111un-scale}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Ý tưởng:} Tích hợp mô-đun \textbf{SCALE} ngay sau các lớp trích xuất đặc trưng đầu của backbone để tăng cường ảnh thiếu sáng theo cơ chế \emph{end-to-end} (không cần hàm mất mát khôi phục ảnh riêng), gồm 2 nhánh song song trên ảnh đầu vào \(I \in \mathbb{R}^{H \times W \times C}\):
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Nhánh Chú ý Không gian (SAP):} Dùng 3 bộ lọc đa tỉ lệ (\(1\times 1\), \(3\times 3\), \(5\times 5\)) nối theo kênh, qua 2 đơn vị Spatial Attention (\(\text{SA}_{3\times 3}, \text{SA}_{5\times 5}\)) để lọc nền nhiễu và tập trung vào người/PPE: \[F_k = \text{Conv}_k(I),\ k \in \{1, 3, 5\}, \qquad F_{Conv} = \text{Cat}[F_1, F_3, F_5] \qquad (1)\] \[F_{SAk} = F_{Conv} \otimes \sigma(\text{Conv}_k(\text{Cat}[F_{Max}, F_{Avg}])) \qquad (2)\] \[F'_{Conv} = \text{Conv}_3(\text{Cat}[F_{SA3}, F_{SA5}]), \qquad I_{SAP} = I \otimes F'_{Conv} \qquad (3)\]
+  \item
+    \textbf{Nhánh Chú ý Kênh (CAP):} Qua khối phần dư (\emph{Residual Block} gồm \texttt{Conv\ +\ BN\ +\ LeakyReLU}) và đơn vị Channel Attention (\emph{AvgPool + 2 Linear + Sigmoid}) để khuếch đại các kênh đặc trưng quan trọng (màu sắc phản quang, biên cạnh): \[\begin{aligned} F_{Conv} &= \text{Conv}_1(I), \quad F_{CBL} = \text{LR}(\text{BN}(\text{Conv}_1(I))), \\ F_{Res} &= F_{Conv} + \text{LR}(\text{BN}(\text{Conv}_3(F_{CBL}))) \qquad (4) \end{aligned}\] \[F_{CA} = F_{Res} \otimes \sigma(\text{Lin}_2(\text{ReLU}(\text{Lin}_1(F'_{Avg})))) \qquad (5)\] \[\begin{aligned} \tilde{F}_{Conv} &= \text{Conv}_1(F_{CA}), \quad \tilde{F}_{CBL} = \text{LR}(\text{BN}(\text{Conv}_1(F_{CA}))), \\ \tilde{F}_{Res} &= \tilde{F}_{Conv} + \text{LR}(\text{BN}(\text{Conv}_3(\tilde{F}_{CBL}))), \quad I_{CAP} = I \otimes \tilde{F}_{Res} \qquad (6) \end{aligned}\]\\
+  \item
+    \textbf{Hợp nhất đặc trưng:} Cộng từng phần tử hai nhánh trước khi đưa vào backbone phát hiện: \[F = I_{SAP} + I_{CAP} \qquad (7)\] \pandocbounded{\includegraphics[keepaspectratio,alt={Hình 2: Cấu trúc mạng mô-đun SCALE}]{images/scale_architecture.jpg}} \emph{Hình 2: Cấu trúc mạng mô-đun SCALE (gồm nhánh Chú ý Không gian SAP và nhánh Chú ý Kênh CAP).}
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{4.3 Thiết lập thực nghiệm \& Độ phức tạp tính toán}\label{thiux1ebft-lux1eadp-thux1ef1c-nghiux1ec7m-ux111ux1ed9-phux1ee9c-tux1ea1p-tuxednh-touxe1n}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Cấu hình huấn luyện chung:}
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tham số
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Giá trị
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lý do
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{Epochs} & 50 \emph{(mặc định \texttt{train\_scale.py}: 100)} & Đủ vòng lặp cho các nhánh tích chập đa tỉ lệ hội tụ \\
+\texttt{Imgsz} & 512 & Giảm chi phí VRAM và tăng tốc tính toán chú ý không gian so với \texttt{640} \\
+\texttt{in\_channels} & 8 \emph{(\texttt{SCALE} rút gọn; \texttt{SCALEFull}: 32)} & Rút gọn kênh trung gian của SCALE do giới hạn phần cứng \\
+\texttt{Batch} & 64 \emph{(mặc định \texttt{train\_scale.py}: 16)} & Tối ưu tận dụng VRAM GPU khi huấn luyện \\
+\texttt{Optimizer} & AdamW & Tách rời weight decay, tối ưu tốt các lớp attention \\
+\texttt{lr0} / \texttt{lrf} & 0.004 / 0.02 & Tốc độ học theo cấu hình \texttt{train\_scale.py} và \texttt{args.yaml} \\
+\texttt{Warmup\ Epochs} & 3.0 \emph{(mặc định Ultralytics)} & Tránh bùng nổ gradient ở các lớp chú ý mới \\
+\texttt{Weight\ Decay} & 0.0005 & Chống overfitting cho nhánh nhân \(5\times 5\) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Bảng 1 --- Độ phức tạp tính toán (GFLOPS) \& Nút thắt \texttt{in\_channels}:}
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lcc@{}}
+\toprule\noalign{}
+Cấu hình Mô hình & \texttt{in\_channels} & GFLOPS \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv11n} (Baseline) & --- & 6.5 \\
+\texttt{YOLOv11n\ +\ SCALE} (Hiện tại) & 8 & \textasciitilde21.5* \\
+\texttt{YOLOv11n\ +\ SCALE} (Lý thuyết) & 32 & \textasciitilde198.2 \\
+\texttt{YOLOv12n} (SOTA) & --- & 6.3 \\
+\texttt{YOLOv12n\ +\ SCALE} (Hiện tại) & 8 & \textasciitilde20.3 \\
+\texttt{YOLOv12n\ +\ SCALE} (Lý thuyết) & 32 & \textasciitilde200.5 \\
+\end{longtable}
+}
+
+\emph{*Giá trị ước tính dựa trên cấu hình kênh rút gọn (\texttt{in\_channels\ =\ 8}) do giới hạn VRAM cục bộ.}
+
+\subsubsection{\texorpdfstring{4.4 Mô hình Baseline (\texttt{YOLOv5}, \texttt{YOLOv8})}{4.4 Mô hình Baseline (YOLOv5, YOLOv8)}}\label{muxf4-huxecnh-baseline-yolov5-yolov8}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv5} & 0.6785 / 0.4248 & 0.3156 / 0.1540 (\texttt{Blur\ Cl.}: 0.0046) \\
+\texttt{YOLOv8} & 0.6764 / 0.4287 (\texttt{Head}: 0.3290) & 0.3282 / 0.1606 (\texttt{Person}: 0.4423, \texttt{Safety\ Cl.}: 0.2568) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Kiến trúc \& Hội tụ:} \texttt{YOLOv5} dùng backbone \texttt{C3} (anchor-based); \texttt{YOLOv8} chuyển sang \texttt{C2f} và \emph{decoupled head} (anchor-free). Cả 2 hội tụ ổn định tại epoch 49--50.\\
+\item
+  \textbf{Precision / Recall \& Phân tích lỗi:} Trên \textbf{SFCHD}, cả 2 cân bằng tốt (\texttt{P}\(\approx 0.75\text{--}0.76,\ \texttt{R}\approx 0.63\)). Trên \textbf{VN CCTV}, \texttt{YOLOv5} đạt \texttt{P\ =\ 0.6935,\ R\ =\ 0.2756} (bỏ sót nhiều vật thể nhỏ/che khuất); \texttt{YOLOv8} đạt \texttt{P\ =\ 0.4553,\ R\ =\ 0.3298} (Recall cao nhất bảng nhưng dễ sinh dự đoán giả ở nền công trường đông).
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv5 Results SFCHD}]{../runs/benchmark_runs/YOLOv5/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv5 Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv5/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv5 CM SFCHD}]{../runs/benchmark_runs/YOLOv5/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv5 CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv5/confusion_matrix_normalized.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8 Results SFCHD}]{../runs/benchmark_runs/YOLOv8/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8 Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv8/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8 CM SFCHD}]{../runs/benchmark_runs/YOLOv8/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8 CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv8/confusion_matrix_normalized.png}} \\
+\end{longtable}
+}
+
+\subsubsection{\texorpdfstring{4.5 Mô hình \texttt{YOLOv8\ +\ SCALE}}{4.5 Mô hình YOLOv8 + SCALE}}\label{muxf4-huxecnh-yolov8-scale}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv8\ +\ SCALE} & 0.6832 / 0.4315 (\texttt{Person}: 0.6904, \texttt{Helmet}: 0.5585) & 0.3227 / 0.1592 (\texttt{Helmet}: 0.1900, \texttt{Head}: 0.0815) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Precision / Recall \& Hiệu quả SCALE:} Trên \textbf{SFCHD}, mô hình đạt Recall cao nhất (\texttt{0.6544}, \texttt{P\ =\ 0.7049}) và dẫn đầu toàn bảng. Trên \textbf{VN CCTV}, \texttt{YOLOv8\ +\ SCALE} đạt \texttt{P\ =\ 0.6084,\ R\ =\ 0.3277} --- \textbf{tăng Precision \texttt{+0.1531}} so với \texttt{YOLOv8} gốc (\texttt{0.4553}) mà vẫn giữ nguyên Recall, giảm rõ rệt báo động giả và dẫn đầu 2 lớp vùng đầu nhỏ (\texttt{Helmet}, \texttt{Head}).\\
+\item
+  \textbf{Hạn chế:} Vẫn còn nhầm lẫn với 2 lớp hiếm/mờ (\texttt{Blur\ Cl.}, \texttt{Blur\ Head} \textless{} 0.005 trên VN CCTV) do số mẫu quá ít (\textasciitilde1,6--1,8\%).
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8+SCALE Results SFCHD}]{../runs/benchmark_runs/YOLOv8_SCALE/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8+SCALE Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv8_SCALE/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8+SCALE CM SFCHD}]{../runs/benchmark_runs/YOLOv8_SCALE/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv8+SCALE CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv8_SCALE/confusion_matrix_normalized.png}} \\
+\end{longtable}
+}
+
+\subsubsection{\texorpdfstring{4.6 Mô hình \texttt{YOLOv11n} \& \texttt{YOLOv11n\ +\ SCALE}}{4.6 Mô hình YOLOv11n \& YOLOv11n + SCALE}}\label{muxf4-huxecnh-yolov11n-yolov11n-scale}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv11n} & 0.6758 / 0.4266 & 0.3082 / 0.1497 \\
+\texttt{YOLOv11n\ +\ SCALE} & 0.6745 / 0.4297 (\texttt{Other\ Cl.}: 0.5036, \texttt{Blur\ Head}: 0.1299) & 0.3151 / 0.1530 (\texttt{Head}: 0.0678) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Kiến trúc \& P/R:} Dùng khối \texttt{C3k2} và \texttt{C2PSA} (6.5 GFLOPS). Trên \textbf{SFCHD}, \texttt{+\ SCALE} tăng Precision (\texttt{0.7505\ →\ 0.7665}, \texttt{R\ =\ 0.6222}), dẫn đầu lớp \texttt{Other\ Cl.} và \texttt{Blur\ Head}. Trên \textbf{VN CCTV}, \texttt{+\ SCALE} tăng Recall (\texttt{0.2877\ →\ 0.3091}, \texttt{P\ =\ 0.6073}), cải thiện cả \texttt{mAP(0.5)} và \texttt{mAP(0.5:0.95)}.\\
+\item
+  \textbf{Ưu / Nhược điểm:} Tương thích tốt khi ghép SCALE trên dữ liệu thực tế Việt Nam; tuy nhiên nút thắt \texttt{in\_channels\ =\ 8} làm giảm nhẹ khả năng biểu diễn ở \texttt{mAP(0.5)} trên tập lớn.
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n Results SFCHD}]{../runs/benchmark_runs/YOLOv11n/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv11n/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n CM SFCHD}]{../runs/benchmark_runs/YOLOv11n/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv11n/confusion_matrix_normalized.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n+SCALE Results SFCHD}]{../runs/benchmark_runs/YOLOv11n_SCALE/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n+SCALE Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv11n_SCALE/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n+SCALE CM SFCHD}]{../runs/benchmark_runs/YOLOv11n_SCALE/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv11n+SCALE CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv11n_SCALE/confusion_matrix_normalized.png}} \\
+\end{longtable}
+}
+
+\subsubsection{\texorpdfstring{4.7 Mô hình \texttt{YOLOv12n} \& \texttt{YOLOv12n\ +\ SCALE}}{4.7 Mô hình YOLOv12n \& YOLOv12n + SCALE}}\label{muxf4-huxecnh-yolov12n-yolov12n-scale}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\centering\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh) --- \texttt{mAP(0.5)} / \texttt{mAP(0.5:0.95)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv12n} & 0.6730 / 0.4231 & 0.3098 / 0.1469 (\texttt{Blur\ Head}: 0.0029) \\
+\texttt{YOLOv12n\ +\ SCALE} & 0.6765 / 0.4293 (\texttt{Blur\ Cl.}: 0.2168) & 0.2961 / 0.1437 \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Kiến trúc \& P/R:} Kiến trúc \emph{Attention-Centric} nhẹ nhất (\texttt{6.3} GFLOPS). Trên \textbf{SFCHD} (đủ dữ liệu), \texttt{+\ SCALE} tăng Recall (\texttt{0.6211\ →\ 0.6374}, \texttt{P\ =\ 0.7459}), cải thiện cả 2 chỉ số \texttt{mAP} và dẫn đầu lớp \texttt{Blur\ Cl.}. Trên \textbf{VN CCTV} (823 ảnh train), \texttt{+\ SCALE} đạt Precision cao nhất bảng (\texttt{0.7336}) nhưng Recall giảm (\texttt{0.2700\ →\ 0.2547}).\\
+\item
+  \textbf{Ưu / Nhược điểm:} Phát huy tác dụng với lớp mờ khi tập train đủ lớn (SFCHD); trên tập nhỏ như VN CCTV, kiến trúc attention kép kết hợp \texttt{in\_channels\ =\ 8} dễ bị quá khắt khe (under-recall).
+\end{itemize}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\centering\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+SFCHD (12.372 ảnh)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+VN CCTV (1.177 ảnh)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n Results SFCHD}]{../runs/benchmark_runs/YOLOv12n/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv12n/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n CM SFCHD}]{../runs/benchmark_runs/YOLOv12n/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv12n/confusion_matrix_normalized.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n+SCALE Results SFCHD}]{../runs/benchmark_runs/YOLOv12n_SCALE/results.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n+SCALE Results VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv12n_SCALE/results.png}} \\
+\pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n+SCALE CM SFCHD}]{../runs/benchmark_runs/YOLOv12n_SCALE/confusion_matrix_normalized.png}} & \pandocbounded{\includegraphics[keepaspectratio,alt={YOLOv12n+SCALE CM VN CCTV}]{../runs/benchmark_vn_cctv/YOLOv12n_SCALE/confusion_matrix_normalized.png}} \\
+\end{longtable}
+}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{V. So sánh kết quả các mô hình học máy trên bộ dữ liệu kiểm tra}\label{v.-so-suxe1nh-kux1ebft-quux1ea3-cuxe1c-muxf4-huxecnh-hux1ecdc-muxe1y-truxean-bux1ed9-dux1eef-liux1ec7u-kiux1ec3m-tra}
+
+\subsubsection{5.1 Tổng hợp các chỉ số đánh giá trên tập kiểm tra}\label{tux1ed5ng-hux1ee3p-cuxe1c-chux1ec9-sux1ed1-ux111uxe1nh-giuxe1-truxean-tux1eadp-kiux1ec3m-tra}
+
+\textbf{Bảng 2:} Hiệu năng nhận diện (\(\text{AP}_{0.5:0.95}\) theo từng lớp và \(\text{mAP}\) tổng thể) trên tập dữ liệu \textbf{VN CCTV (dữ liệu nhóm)}:
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.15}\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1950}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1050}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1260}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Phương pháp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Person}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Helmet}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Safety\ Cl.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Other\ Cl.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Head}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Blur\ Cl.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Blur\ Head}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(\text{mAP}(0.5)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(\text{mAP}(0.5:0.95)\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv5} & 0.4399 & 0.1825 & 0.2360 & 0.1418 & 0.0702 & 0.0046 & 0.0032 & 0.3156 & 0.1540 \\
+\texttt{YOLOv8} & 0.4423 & 0.1873 & 0.2568 & 0.1611 & 0.0704 & 0.0038 & 0.0023 & 0.3282 & 0.1606 \\
+\texttt{YOLOv8\ +\ SCALE} & 0.4273 & 0.1900 & 0.2518 & 0.1566 & 0.0815 & 0.0026 & 0.0044 & 0.3227 & 0.1592 \\
+\texttt{YOLOv11n} & 0.4246 & 0.1824 & 0.2288 & 0.1526 & 0.0522 & 0.0022 & 0.0048 & 0.3082 & 0.1497 \\
+\texttt{YOLOv11n\ +\ SCALE} & 0.4232 & 0.1878 & 0.2352 & 0.1523 & 0.0678 & 0.0027 & 0.0017 & 0.3151 & 0.1530 \\
+\texttt{YOLOv12n} & 0.4168 & 0.1754 & 0.2392 & 0.1476 & 0.0435 & 0.0026 & 0.0029 & 0.3098 & 0.1469 \\
+\texttt{YOLOv12n\ +\ SCALE} & 0.4100 & 0.1740 & 0.2268 & 0.1519 & 0.0385 & 0.0020 & 0.0027 & 0.2961 & 0.1437 \\
+\end{longtable}
+}
+
+\textbf{Bảng 3:} Hiệu năng đối chứng trên tập \textbf{SFCHD (12.372 ảnh)}:
+
+{\footnotesize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.15}\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1950}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0820}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1050}}
+  >{\centering\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1260}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Phương pháp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Person}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Helmet}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Safety\ Cl.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Other\ Cl.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Head}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Blur\ Cl.}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\texttt{Blur\ Head}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(\text{mAP}(0.5)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(\text{mAP}(0.5:0.95)\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{YOLOv5} & 0.6862 & 0.5473 & 0.6235 & 0.4737 & 0.3226 & 0.1974 & 0.1229 & 0.6785 & 0.4248 \\
+\texttt{YOLOv8} & 0.6888 & 0.5570 & 0.6268 & 0.4770 & 0.3290 & 0.1960 & 0.1264 & 0.6764 & 0.4287 \\
+\texttt{YOLOv8\ +\ SCALE} & 0.6904 & 0.5585 & 0.6294 & 0.4804 & 0.3212 & 0.2103 & 0.1299 & 0.6832 & 0.4315 \\
+\texttt{YOLOv11n} & 0.6888 & 0.5490 & 0.6221 & 0.4864 & 0.3207 & 0.1985 & 0.1210 & 0.6758 & 0.4266 \\
+\texttt{YOLOv11n\ +\ SCALE} & 0.6840 & 0.5496 & 0.6185 & 0.5036 & 0.3181 & 0.2042 & 0.1299 & 0.6745 & 0.4297 \\
+\texttt{YOLOv12n} & 0.6881 & 0.5449 & 0.6208 & 0.4742 & 0.3119 & 0.2025 & 0.1191 & 0.6730 & 0.4231 \\
+\texttt{YOLOv12n\ +\ SCALE} & 0.6855 & 0.5487 & 0.6219 & 0.4784 & 0.3241 & 0.2168 & 0.1295 & 0.6765 & 0.4293 \\
+\end{longtable}
+}
+
+\subsubsection{5.2 Phân tích và so sánh hiệu năng mô hình}\label{phuxe2n-tuxedch-vuxe0-so-suxe1nh-hiux1ec7u-nux103ng-muxf4-huxecnh}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Trên VN CCTV (dữ liệu nhóm):} \texttt{YOLOv8} đạt \texttt{mAP(0.5)\ =\ 0.3282} cao nhất, trong khi \texttt{YOLOv8\ +\ SCALE} dẫn đầu 2 lớp vùng đầu nhỏ (\texttt{Helmet\ =\ 0.1900}, \texttt{Head\ =\ 0.0815}) và \texttt{YOLOv11n\ +\ SCALE} cải thiện đều cả \texttt{mAP(0.5)} (\texttt{0.3082\ →\ 0.3151}) lẫn \texttt{mAP(0.5:0.95)} (\texttt{0.1497\ →\ 0.1530}). Các lớp mờ (\texttt{Blur\ Cl.}, \texttt{Blur\ Head}) rất thấp do số lượng mẫu ít (\textasciitilde1,6--1,8\%) và ảnh đông/nhỏ.\\
+\item
+  \textbf{Đối chiếu với SFCHD:} \texttt{YOLOv8\ +\ SCALE} dẫn đầu cả \texttt{mAP(0.5)\ =\ 0.6832} và \texttt{mAP(0.5:0.95)\ =\ 0.4315}; trên tập lớn, \texttt{+\ SCALE} cải thiện \texttt{mAP(0.5:0.95)} ở cả 3 thế hệ (\texttt{YOLOv8}, \texttt{YOLOv11n}, \texttt{YOLOv12n}).\\
+\item
+  \textbf{Lý do chênh lệch giữa 2 miền \& nút thắt \texttt{in\_channels\ =\ 8}:} Kết quả trên \textbf{VN CCTV} thấp hơn đáng kể so với \textbf{SFCHD} do 4 yếu tố cộng hưởng: (1) quy mô tập train nhỏ hơn \textasciitilde10,5 lần (\textbf{823} vs \textbf{8.660} ảnh) nên mô hình khó hội tụ sâu; (2) mật độ người/vật thể đông gấp \textasciitilde2,8 lần (\textbf{11,57} vs \textbf{4,09} box/ảnh), nhiều che khuất và camera đặt xa; (3) lệch phân bố lớp (\texttt{self\_clothes} tăng từ \textbf{1,54\%} lên \textbf{19,78\%}) và 2 lớp mờ hiếm (\texttt{blur\_clothes}, \texttt{blur\_head} chỉ chiếm \textasciitilde1,6--1,8\%, phần lớn có AP \texttt{\textless{}\ 0.005}) kéo tụt \texttt{mAP} trung bình của cả 7 lớp; (4) đánh giá chặt chẽ bằng \textbf{Temporal Split 70/15/15} chống rò rỉ khung hình liên tiếp kết hợp giới hạn \texttt{in\_channels\ =\ 8} (thay vì \texttt{32}) do VRAM.
+\end{itemize}
+
+\subsubsection{5.3 Nghiên cứu tình huống \& Phát hiện quan trọng}\label{nghiuxean-cux1ee9u-tuxecnh-huux1ed1ng-phuxe1t-hiux1ec7n-quan-trux1ecdng}
+
+\begin{itemize}
+\item
+  \textbf{Cảnh cực tối \& nhiễu:} SCALE giúp nhận diện công nhân với độ tin cậy cao (\texttt{person\ 0.72}, \texttt{safety\_clothes\ 0.64}) tại khu vực gần như mất chi tiết biên.
+
+  \pandocbounded{\includegraphics[keepaspectratio,alt={Hình 3: Cảnh cực tối \& nhiễu}]{images/case_dark_noise.jpg}} \emph{Hình 3: Kết quả nhận diện trong điều kiện thiếu sáng và nhiễu (ảnh gốc bên trái vs kết quả + SCALE bên phải).}
+\item
+  \textbf{Cảnh dư sáng / chói lóa:} Giữ được khả năng tách trang phục bảo hộ (\texttt{safety\_clothes\ 0.82}) khỏi nền cháy sáng.
+
+  \pandocbounded{\includegraphics[keepaspectratio,alt={Hình 4: Cảnh dư sáng / chói lóa}]{images/case_bright_glare.jpg}} \emph{Hình 4: Kết quả nhận diện trong điều kiện dư sáng, chói lóa (ảnh gốc bên trái vs kết quả + SCALE bên phải).}
+\item
+  \textbf{Đối tượng nhỏ \& che khuất:} \texttt{YOLOv12n\ +\ SCALE} bắt được các đối tượng ở xa với confidence \texttt{0.67–0.86}.
+
+  \pandocbounded{\includegraphics[keepaspectratio,alt={Hình 5: Đối tượng nhỏ \& che khuất}]{images/case_small_occluded.jpg}} \emph{Hình 5: Kết quả nhận diện đối tượng nhỏ, ở xa và bị che khuất (ảnh gốc bên trái vs kết quả + SCALE bên phải).}
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{VI. Kết luận}\label{vi.-kux1ebft-luux1eadn}
+
+\subsubsection{6.1 Những khám phá mới từ quá trình huấn luyện mô hình}\label{nhux1eefng-khuxe1m-phuxe1-mux1edbi-tux1eeb-quuxe1-truxecnh-huux1ea5n-luyux1ec7n-muxf4-huxecnh}
+
+\begin{itemize}
+\tightlist
+\item
+  Mô-đun \textbf{SCALE} hoạt động hiệu quả theo cơ chế cắm-và-chạy trên nhiều thế hệ YOLO (\texttt{v5\ →\ v12}): trên \textbf{SFCHD}, \texttt{+\ SCALE} cải thiện \texttt{mAP(0.5:0.95)} ở cả \texttt{YOLOv8}, \texttt{YOLOv11n}, \texttt{YOLOv12n}; trên \textbf{VN CCTV}, \texttt{YOLOv8\ +\ SCALE} dẫn đầu 2 lớp vùng đầu nhỏ (\texttt{Helmet\ =\ 0.1900}, \texttt{Head\ =\ 0.0815}) và \texttt{YOLOv11n\ +\ SCALE} cải thiện cả \texttt{mAP(0.5)} lẫn \texttt{mAP(0.5:0.95)}.\\
+\item
+  Các kiến trúc mới sâu hơn (\texttt{v11n}, \texttt{v12n}) nhạy cảm hơn với dung lượng kênh của mô-đun phụ trợ so với \texttt{YOLOv8}.
+\end{itemize}
+
+\subsubsection{6.2 Những khó khăn trong quá trình huấn luyện và cách vượt qua}\label{nhux1eefng-khuxf3-khux103n-trong-quuxe1-truxecnh-huux1ea5n-luyux1ec7n-vuxe0-cuxe1ch-vux1b0ux1ee3t-qua}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Giới hạn VRAM \& GFLOPS:} Cấu hình \texttt{in\_channels\ =\ 32} đẩy độ phức tạp lên \textasciitilde200 GFLOPS vượt quá GPU cục bộ → nhóm giảm \texttt{in\_channels\ =\ 8}, \texttt{imgsz\ =\ 512}, \texttt{batch\ =\ 8} khi chạy thử nghiệm trên GPU cục bộ (và dùng \texttt{batch\ =\ 64} khi huấn luyện chính thức trên Google Colab T4).\\
+\item
+  \textbf{Khó khăn về dữ liệu \& cách xử lý:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \emph{Gán nhãn \& làm sạch dữ liệu thực tế (VN CCTV):} Ảnh công trường đông người, nhiều vật thể nhỏ nên gán nhãn thủ công từ đầu rất tốn công → nhóm dùng pipeline tự động 2 giai đoạn (\texttt{YOLO11x} + \texttt{Qwen3-VL-4B}), hậu xử lý hình học (loại 83 ảnh trống) và kiểm duyệt lại trên \textbf{Roboflow}.\\
+  \item
+    \emph{Mất cân bằng lớp \& rò rỉ dữ liệu:} Nhóm lớp mờ (\texttt{blur\_head}, \texttt{blur\_clothes}) chỉ chiếm \textasciitilde1,6--1,8\% và các khung hình video liên tiếp dễ trùng lặp → nhóm dùng \textbf{Temporal Split 70/15/15} theo từng video, giữ nguyên phân bố tự nhiên và theo dõi riêng \(\text{AP}_{0.5:0.95}\) từng lớp.
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{6.3 Hạn chế của nghiên cứu}\label{hux1ea1n-chux1ebf-cux1ee7a-nghiuxean-cux1ee9u}
+
+\begin{itemize}
+\tightlist
+\item
+  Thiếu tài nguyên GPU để huấn luyện cấu hình chuẩn \texttt{in\_channels\ =\ 32} cho \texttt{YOLOv11n\ +\ SCALE} và \texttt{YOLOv12n\ +\ SCALE}.\\
+\item
+  Mới dẫn chiếu ma trận nhầm lẫn chuẩn hóa và đánh giá chỉ số \texttt{P}, \texttt{R}, \texttt{mAP} tổng; chưa phân tích định lượng chi tiết từng cặp lớp hay nhầm lẫn (như \texttt{helmet} vs \texttt{head}, \texttt{blur\_head} vs nền).\\
+\item
+  Quy mô tập \textbf{VN CCTV} (823 ảnh train) còn khiêm tốn ở các lớp hiếm/mờ, ảnh hưởng tới khả năng hội tụ của kiến trúc attention kép (\texttt{YOLOv12n\ +\ SCALE}).
+\end{itemize}
+
+\subsubsection{6.4 Kết luận chung \& Hướng phát triển}\label{kux1ebft-luux1eadn-chung-hux1b0ux1edbng-phuxe1t-triux1ec3n}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Kết luận chung:} \texttt{YOLOv8\ +\ SCALE} đạt hiệu năng cao nhất trên \textbf{SFCHD} (\texttt{mAP(0.5)\ =\ 0.6832}, \texttt{mAP(0.5:0.95)\ =\ 0.4315}), trong khi trên \textbf{VN CCTV} \texttt{YOLOv8} (\texttt{0.3282}) và \texttt{YOLOv8\ +\ SCALE} (\texttt{0.3227}, dẫn đầu lớp \texttt{Helmet} \& \texttt{Head}) cho kết quả ổn định nhất; \texttt{YOLOv11n\ +\ SCALE} cho thấy tiềm năng cải thiện khi ghép nối trên dữ liệu thực tế Việt Nam.\\
+\item
+  \textbf{Hướng phát triển:}
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    Hoàn thiện phân tích Confusion Matrix / Error Analysis cho từng mô hình.\\
+  \item
+    Huấn luyện lại \texttt{YOLOv11n/v12n\ +\ SCALE} với \texttt{in\_channels\ =\ 32} trên GPU mạnh hơn.\\
+  \item
+    Tối ưu bản nhẹ (\emph{lightweight}) để triển khai trên thiết bị biên (\emph{edge devices}) và tích hợp demo hoàn chỉnh.
+  \end{enumerate}
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{TÀI LIỆU THAM KHẢO}\label{tuxe0i-liux1ec7u-tham-khux1ea3o}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Fusheng Yu, Jiang Li, Xiaoping Wang, Shaojin Wu, Junjie Zhang, Zhigang Zeng. \emph{``Large, Complex, and Realistic Safety Clothing and Helmet Detection.''} 2024.\\
+\item
+  a85d. \emph{``YOLO for On Site Safety Detection.''} GitHub Repository, 2025.\\
+\item
+  Glenn Jocher et al.~\emph{``ultralytics/yolov5: v7.0 - YOLOv5 SOTA Realtime Instance Segmentation.''} Zenodo, 2022.\\
+\item
+  Ultralytics. \emph{``YOLOv8: Real-time Object Detection and Image Segmentation.''} Ultralytics Documentation, 2023.\\
+\item
+  Ultralytics. \emph{``YOLOv11: State-of-the-art Real-time Object Detection.''} Ultralytics Documentation, 2024.\\
+\item
+  Ultralytics. \emph{``YOLOv12: Attention-Centric Real-Time Object Detectors.''} Ultralytics Documentation, 2025.\\
+\item
+  Loshchilov, I., \& Hutter, F. \emph{``Decoupled Weight Decay Regularization.''} ICLR, 2019.\\
+\item
+  Qwen Team. \emph{``Qwen3-VL: Vision-Language Model.''} Alibaba Cloud / Hugging Face, 2025.
+\end{enumerate}
+
+\end{document}
