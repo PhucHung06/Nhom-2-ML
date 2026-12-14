@@ -3,6 +3,7 @@ Datasets/
 QY_final_dataset/
 data/
 _archive/
+runs/teacher_yolo11x/
 .tmp.drivedownload/
 .tmp.driveupload/
 
