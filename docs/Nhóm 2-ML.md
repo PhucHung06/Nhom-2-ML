@@ -47,6 +47,29 @@
 
 ---
 
+## DANH MỤC TỪ VIẾT TẮT
+
+| Từ viết tắt | Tên tiếng Anh đầy đủ | Ý nghĩa tiếng Việt |
+| :--- | :--- | :--- |
+| **AP** | Average Precision | Độ chính xác trung bình theo từng lớp |
+| **BN** | Batch Normalization | Chuẩn hóa theo lô trong mạng nơ-ron |
+| **CAP** | Channel Attention Path | Nhánh chú ý theo kênh trong mô-đun SCALE |
+| **CCTV** | Closed-Circuit Television | Hệ thống camera giám sát tại công trường |
+| **EDA** | Exploratory Data Analysis | Phân tích và khám phá dữ liệu |
+| **FLOPS / GFLOPS** | Floating-Point Operations Per Second | Số phép toán dấu phẩy động/giây (độ phức tạp tính toán) |
+| **FPN / PANet** | Feature Pyramid / Path Aggregation Network | Mạng kim tự tháp / tổng hợp đặc trưng đa tỉ lệ |
+| **IoU** | Intersection over Union | Chỉ số giao trên hợp đánh giá độ khớp khung bao |
+| **mAP** | Mean Average Precision | Trung bình AP trên tất cả các lớp đối tượng |
+| **PPE** | Personal Protective Equipment | Trang bị bảo hộ cá nhân (mũ, áo phản quang...) |
+| **SAP** | Spatial Attention Path | Nhánh chú ý theo không gian trong mô-đun SCALE |
+| **SCALE** | Spatial-Channel Attention Enhancement | Mô-đun tăng cường chú ý không gian -- kênh cho ảnh thiếu sáng |
+| **SFCHD** | Safety Clothing and Helmet Dataset | Bộ dữ liệu chuẩn quốc tế về trang phục và mũ bảo hộ |
+| **SPPF** | Spatial Pyramid Pooling -- Fast | Khối gộp kim tự tháp không gian nhanh |
+| **VRAM** | Video Random Access Memory | Bộ nhớ đồ họa của GPU |
+| **YOLO** | You Only Look Once | Họ mô hình phát hiện đối tượng một giai đoạn thời gian thực |
+
+---
+
 ## QUY TRÌNH LÀM VIỆC TỔNG THỂ
 
 ```mermaid
@@ -483,4 +506,5 @@ Bảng dưới đây tổng hợp và so sánh chi tiết sự tiến hóa kiế
 4. Ultralytics. *"YOLOv11: State-of-the-art Real-time Object Detection."* Ultralytics Documentation, 2024\.  
 5. Ultralytics. *"YOLOv12: Attention-Centric Real-Time Object Detectors."* Ultralytics Documentation, 2025\.  
 6. Loshchilov, I., & Hutter, F. *"Decoupled Weight Decay Regularization."* ICLR, 2019\.  
-7. Qwen Team. *"Qwen3-VL: Vision-Language Model."* Alibaba Cloud / Hugging Face, 2025\.
+7. Qwen Team. *"Qwen3-VL: Vision-Language Model."* Alibaba Cloud / Hugging Face, 2025\.  
+8. Nguồn dữ liệu video công trường Việt Nam (**VN CCTV**). *"Tập hợp 13 video camera giám sát công trường xây dựng tại Việt Nam (`vid01–vid13`),"* thu thập từ nền tảng YouTube (`https://www.youtube.com`), 2026\.
