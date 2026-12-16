@@ -16,8 +16,8 @@ flowchart TD
 
     subgraph B3["Quy trình Chung"]
         EDA["EDA Thống nhất & Đối chiếu 2 tập (run_eda_both.py -> eda/)"]
-        PREP["Tiền xử lý & Chia tập 80/20: SFCHD (9.897/2.475) | VN Temporal Split (942/235) + 512px"]
-        TR["Train 7 Model YOLO (Baseline vs +SCALE) - Colab T4, 50 ep, 512px"]
+        PREP["Tiền xử lý & Chia tập 70/15/15: SFCHD (8.660/1.856/1.856) | VN Temporal Split (823/177/177) + 512px"]
+        TR["Train 6 Model YOLO (Baseline vs +SCALE) - Colab T4, 50 ep, 512px"]
         CMP["Đánh giá Table 2 (mAP & AP từng lớp) & So sánh 2 miền"]
         APP["Triển khai Demo cảnh báo PPE (Streamlit app.py)"]
         EDA --> PREP --> TR --> CMP --> APP
@@ -42,16 +42,16 @@ flowchart TD
 ## Bản đồ File & Script tương ứng
 
 - **Nhánh 1 (SFCHD 12,372 ảnh):**
-  - `Source code/splitdataset.py`: Tiền xử lý & chia tập Train/Val (9,897 / 2,475 ảnh).
-  - `notebooks/benchmark_colab.ipynb`: Notebook train đủ 7 model YOLO trên SFCHD (Colab T4).
+  - `Source code/splitdataset.py`: Tiền xử lý, kiểm tra ảnh/nhãn & chia tập 70/15/15 (`seed=42`) Train/Val/Test (8,660 / 1,856 / 1,856 ảnh).
+  - `notebooks/benchmark_colab.ipynb`: Notebook train đủ 6 model YOLO trên SFCHD (Colab T4).
   - `runs/benchmark_runs/table2_results.md`: Bảng kết quả Table 2 trên tập SFCHD.
 - **Nhánh 2 (VN CCTV 1,177 ảnh):**
   - `Source code/auto_label_person_first.py`: Stage 1 `YOLO11x` COCO (`960px` full-image + `3×3` tile `640px` rescue).
   - `Source code/auto_label_qwen3vl.py`: Stage 2 `Qwen3-VL-4B-Instruct` (FP16, `batch_size=6`) + hậu xử lý hình học 7 class.
   - `notebooks/run_qwen3vl_full_colab.ipynb`: Notebook chạy tự động gắn nhãn toàn bộ 1,260 ảnh trên Colab T4.
-  - `Source code/prepare_vn_dataset_and_eda.py`: Tiền xử lý, chia Temporal Split 80/20 theo từng video, sinh 5 biểu đồ EDA + đóng gói `data.zip`.
+  - `Source code/prepare_vn_dataset_and_eda.py`: Tiền xử lý, kiểm tra ảnh/nhãn, chia Temporal Split 70/15/15 theo từng video (823 / 177 / 177 ảnh), sinh 5 biểu đồ EDA + đóng gói `data.zip`.
   - `Source code/run_eda_both.py`: Chạy EDA thống nhất cho cả SFCHD & VN CCTV (`eda/sfchd/`, `eda/vn_cctv/`, `eda/comparison_sfchd_vs_vn_cctv.png`).
-  - `notebooks/benchmark_vn_cctv_colab.ipynb`: Notebook train đủ 7 model YOLO trên VN CCTV (Colab T4).
+  - `notebooks/benchmark_vn_cctv_colab.ipynb`: Notebook train đủ 6 model YOLO trên VN CCTV (Colab T4).
   - `runs/benchmark_vn_cctv/table2_results.md`: Bảng kết quả Table 2 trên tập VN CCTV.
 - **Dùng chung (Train, Eval & Demo):**
   - `Source code/train_scale.py`: Script huấn luyện YOLO + module SCALE.

@@ -4,11 +4,12 @@ train: train.txt
 val: val.txt
 test: test.txt
 
+# 7 lớp chuẩn (Canonical ID 0-6)
 names:
-  - person
-  - helmet
-  - self_clothes
-  - safety_clothes
-  - head
-  - blur_head
-  - blur_clothes
+  - person          # 0: Người / công nhân
+  - helmet          # 1: Mũ bảo hộ
+  - self_clothes    # 2: Trang phục thường (không mặc đồ bảo hộ)
+  - safety_clothes  # 3: Áo / trang phục bảo hộ
+  - head            # 4: Đầu không đội mũ bảo hộ
+  - blur_head       # 5: Vùng đầu bị mờ / che khuất
+  - blur_clothes    # 6: Vùng trang phục bị mờ / che khuất

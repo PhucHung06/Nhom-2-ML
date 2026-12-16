@@ -4,10 +4,14 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import cv2
+try:
+    import cv2
+except ImportError:
+    cv2 = None
 import matplotlib
 import numpy as np
 import yaml
+from PIL import Image
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -23,8 +27,10 @@ CANONICAL_NAMES = [
 ]
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-SRC_DIR = Path(r"d:\MLggcolab\data\vn_cctv\auto_labeled_qwen3vl")
-OUT_DIR = Path(r"d:\MLggcolab\data\vn_cctv_qwen3vl_dataset")
+EDGE_EPS = 1e-6
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SRC_DIR = ROOT_DIR / "data" / "vn_cctv" / "auto_labeled_qwen3vl"
+OUT_DIR = ROOT_DIR / "data" / "vn_cctv_qwen3vl_dataset"
 
 
 def parse_vid_frame(name: str) -> tuple[str, int]:
@@ -39,17 +45,70 @@ def parse_vid_frame(name: str) -> tuple[str, int]:
     return vid, num
 
 
-def load_boxes(lbl_path: Path) -> list[tuple[int, float, float, float, float]]:
+def read_image_size(img_path: Path) -> tuple[int, int] | None:
+    """Đọc an toàn kích thước (width, height) của ảnh; trả về None nếu file rỗng hoặc hỏng."""
+    if not img_path.exists() or img_path.stat().st_size == 0:
+        return None
+    if cv2 is not None:
+        try:
+            buf = np.fromfile(str(img_path), dtype=np.uint8)
+            im = cv2.imdecode(buf, cv2.IMREAD_COLOR)
+        except Exception:
+            return None
+        if im is None:
+            return None
+        return im.shape[1], im.shape[0]
+    try:
+        with Image.open(img_path) as im:
+            im.verify()
+        with Image.open(img_path) as im:
+            return im.size
+    except Exception:
+        return None
+
+
+def load_boxes(
+    lbl_path: Path,
+    num_classes: int = len(CANONICAL_NAMES),
+    audit: Counter[str] | None = None,
+) -> list[tuple[int, float, float, float, float]]:
     boxes = []
-    for ln in lbl_path.read_text(encoding="utf-8").splitlines():
+    for ln in lbl_path.read_text(encoding="utf-8", errors="replace").splitlines():
         ln = ln.strip()
         if not ln:
             continue
         p = ln.split()
-        cid = int(p[0])
-        xc, yc, bw, bh = map(float, p[1:5])
-        if bw > 0.0 and bh > 0.0:
-            boxes.append((cid, xc, yc, bw, bh))
+        if len(p) != 5:
+            if audit is not None:
+                audit["bad_format"] += 1
+            continue
+        try:
+            cid = int(p[0])
+            xc, yc, bw, bh = map(float, p[1:5])
+        except ValueError:
+            if audit is not None:
+                audit["bad_format"] += 1
+            continue
+
+        if not (0 <= cid < num_classes):
+            if audit is not None:
+                audit["bad_class"] += 1
+            continue
+        if not (0.0 <= xc <= 1.0 and 0.0 <= yc <= 1.0 and 0.0 < bw <= 1.0 and 0.0 < bh <= 1.0):
+            if audit is not None:
+                audit["bad_box"] += 1
+            continue
+
+        if (
+            xc - bw / 2.0 < -EDGE_EPS
+            or xc + bw / 2.0 > 1.0 + EDGE_EPS
+            or yc - bh / 2.0 < -EDGE_EPS
+            or yc + bh / 2.0 > 1.0 + EDGE_EPS
+        ):
+            if audit is not None:
+                audit["edge_overflow"] += 1
+
+        boxes.append((cid, xc, yc, bw, bh))
     return boxes
 
 
@@ -59,8 +118,8 @@ def temporal_split_by_video(
     test_ratio: float = 0.15,
 ) -> tuple[list[Path], list[Path], list[Path], dict[str, tuple[int, int, int]]]:
     """Chia tuần tự theo thời gian từng video thành Train / Val / Test (mặc định 70/15/15)."""
-    if val_ratio + test_ratio >= 1.0:
-        raise ValueError("Tổng val_ratio + test_ratio phải nhỏ hơn 1.0")
+    if val_ratio < 0 or test_ratio < 0 or val_ratio + test_ratio >= 1.0:
+        raise ValueError("val_ratio, test_ratio phải >= 0 và tổng phải nhỏ hơn 1.0")
 
     train_items: list[Path] = []
     val_items: list[Path] = []
@@ -71,16 +130,28 @@ def temporal_split_by_video(
         v_imgs = by_vid[vid]
         n = len(v_imgs)
         if n >= 3:
-            n_test = max(1, int(round(n * test_ratio)))
-            n_val = max(1, int(round(n * val_ratio)))
+            n_test = max(1, int(round(n * test_ratio))) if test_ratio > 0 else 0
+            n_val = max(1, int(round(n * val_ratio))) if val_ratio > 0 else 0
             n_train = n - n_val - n_test
             if n_train < 1:
                 n_train = 1
                 remain = n - n_train
-                n_val = remain // 2
-                n_test = remain - n_val
+                if val_ratio > 0 and test_ratio > 0:
+                    n_val = remain // 2
+                    n_test = remain - n_val
+                elif val_ratio > 0:
+                    n_val, n_test = remain, 0
+                elif test_ratio > 0:
+                    n_val, n_test = 0, remain
+                else:
+                    n_val, n_test = 0, 0
         elif n == 2:
-            n_train, n_val, n_test = 1, 1, 0
+            if val_ratio > 0:
+                n_train, n_val, n_test = 1, 1, 0
+            elif test_ratio > 0:
+                n_train, n_val, n_test = 1, 0, 1
+            else:
+                n_train, n_val, n_test = 2, 0, 0
         else:
             n_train, n_val, n_test = n, 0, 0
 
@@ -89,6 +160,9 @@ def temporal_split_by_video(
         test_items.extend(v_imgs[n_train + n_val :])
         vid_split_stats[vid] = (n_train, n_val, n_test)
 
+    assert not (set(train_items) & set(val_items)), "Trùng ảnh giữa train và val"
+    assert not (set(train_items) & set(test_items)), "Trùng ảnh giữa train và test"
+    assert not (set(val_items) & set(test_items)), "Trùng ảnh giữa val và test"
     return train_items, val_items, test_items, vid_split_stats
 
 
@@ -134,13 +208,18 @@ def main() -> None:
     coco_scales: dict[int, Counter[str]] = defaultdict(Counter)
     centers_xy: dict[int, list[tuple[float, float]]] = defaultdict(list)
     missing_or_empty = []
+    label_audit: Counter[str] = Counter()
 
     for p in imgs:
+        img_size = read_image_size(p)
+        if img_size is None:
+            missing_or_empty.append((p.name, "corrupt_image"))
+            continue
         lbl_src = src_lbl_dir / f"{p.stem}.txt"
         if not lbl_src.exists():
             missing_or_empty.append((p.name, "missing"))
             continue
-        boxes = load_boxes(lbl_src)
+        boxes = load_boxes(lbl_src, audit=label_audit)
         if not boxes:
             missing_or_empty.append((p.name, "empty"))
             continue
@@ -148,8 +227,7 @@ def main() -> None:
         shutil.copy2(p, dst_img_dir / p.name)
         shutil.copy2(lbl_src, dst_lbl_dir / lbl_src.name)
 
-        im = cv2.imread(str(p))
-        h, w = im.shape[:2]
+        w, h = img_size
         res_counter[(w, h)] += 1
         sp = split_map[p.name]
         boxes_per_img.append(len(boxes))
@@ -166,7 +244,10 @@ def main() -> None:
             else:
                 coco_scales[cid]["large"] += 1
 
-    assert not missing_or_empty, f"Found missing/empty labels: {missing_or_empty[:5]}"
+    if any(label_audit.values()):
+        audit_msg = ", ".join(f"{k}={v}" for k, v in sorted(label_audit.items()) if v > 0)
+        print(f"Cảnh báo kiểm tra nhãn VN CCTV: {audit_msg}")
+    assert not missing_or_empty, f"Found invalid images/labels: {missing_or_empty[:5]}"
 
     # Write train.txt, val.txt, test.txt, data.yaml
     (OUT_DIR / "train.txt").write_text(
